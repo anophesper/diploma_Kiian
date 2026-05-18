@@ -1,0 +1,42 @@
+{
+  "scenes": [
+    {
+      "id": "scene_start",
+      "text": "Ви стоїте перед масивною брамою покинутого замку. Починається злива. Що робитимете?",
+      "backgroundImageName": "bg_castle_gate",
+      "choices": [
+        { "text": "Увійти всередину замку", "nextSceneId": "scene_hall" },
+        { "text": "Озирнутися в саду", "nextSceneId": "scene_garden" }
+      ]
+    },
+    {
+      "id": "scene_hall",
+      "text": "Всередині темно і холодно. Двері за вами раптово зачиняються! Перед вами довгий коридор.",
+      "backgroundImageName": "bg_castle_hall",
+      "choices": [
+        { "text": "Йти вперед на світло", "nextSceneId": "scene_end_win" },
+        { "text": "Залишатися біля дверей", "nextSceneId": "scene_end_lose" }
+      ]
+    },
+    {
+      "id": "scene_garden",
+      "text": "У саду ви знаходите стару альтанку, але через блискавку дерево падає поруч із вами. Повертатися пізно.",
+      "backgroundImageName": "bg_castle_garden",
+      "choices": [
+        { "text": "Бігти до замку", "nextSceneId": "scene_hall" }
+      ]
+    },
+    {
+      "id": "scene_end_win",
+      "text": "Ви знайшли таємну кімнату з артефактом! Ви розгадали таємницю замку. Вітаємо, це перемога!",
+      "backgroundImageName": "bg_castle_win",
+      "choices": []
+    },
+    {
+      "id": "scene_end_lose",
+      "text": "Ви задовго чекали у темряві. Хтось або щось знайшло вас... Гра закінчена.",
+      "backgroundImageName": "bg_castle_lose",
+      "choices": []
+    }
+  ]
+}

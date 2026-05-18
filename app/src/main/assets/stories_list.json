@@ -1,0 +1,16 @@
+{
+  "stories": [
+    {
+      "id": "story_castle",
+      "title": "Таємниця старого замку",
+      "description": "Класичний містичний квест. Ви опиняєтесь перед брамою покинутого маєтку...",
+      "coverImageName": "cover_castle"
+    },
+    {
+      "id": "story_space",
+      "title": "Загублені в космосі",
+      "description": "Науково-фантастична історія про виживання на пошкодженому кораблі.",
+      "coverImageName": "cover_space"
+    }
+  ]
+}
