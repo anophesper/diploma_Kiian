@@ -1,41 +1,201 @@
 {
+  "storySettings": {
+    "passingScores": {
+      "logic": 3,
+      "intuition": 3
+    },
+    "hasBalanceEnding": true
+  },
   "scenes": [
     {
       "id": "scene_start",
-      "text": "Ви стоїте перед масивною брамою покинутого замку. Починається злива. Що робитимете?",
       "backgroundImageName": "bg_castle_gate",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Злива посилюється. Ви стоїте перед важкими дубовими дверима старого замку." },
+        { "characterName": "Голос ізсередини", "text": "Хто наважився потурбувати мій спокій у таку негоду?!" },
+        { "characterName": "Автор", "text": "Яке рішення буде найкращим у цій ситуації?" }
+      ],
       "choices": [
-        { "text": "Увійти всередину замку", "nextSceneId": "scene_hall" },
-        { "text": "Озирнутися в саду", "nextSceneId": "scene_garden" }
+        {
+          "text": "Агресивно вимагати впуску (Логіка -1)",
+          "nextSceneId": "scene_hall_angry",
+          "statChanges": { "logic": -1 }
+        },
+        {
+          "text": "Пожартувати про погоду (Нейтрально)",
+          "nextSceneId": "scene_hall_neutral"
+        },
+        {
+          "text": "Навести раціональні аргументи (Логіка +1)",
+          "nextSceneId": "scene_hall_logic",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Довіритися інтуїції та заспівати гімн замку (Інтуїція +1)",
+          "nextSceneId": "scene_hall_intuition",
+          "statChanges": { "intuition": 1 }
+        }
       ]
     },
     {
-      "id": "scene_hall",
-      "text": "Всередині темно і холодно. Двері за вами раптово зачиняються! Перед вами довгий коридор.",
+      "id": "scene_hall_angry",
       "backgroundImageName": "bg_castle_hall",
+      "dialogue": [
+        { "characterName": "Незнайомець", "text": "Яка зухвалість! Але ладно, заходь, мокрий нахабо." },
+        { "characterName": "Автор", "text": "Ви опиняєтесь у головній залі. Господар замку зникає в тіні, залишаючи вас наодинці." },
+        { "characterName": "Автор", "text": "Перед вами величезні сходи. Що підказує вам розум чи чуття?" }
+      ],
       "choices": [
-        { "text": "Йти вперед на світло", "nextSceneId": "scene_end_win" },
-        { "text": "Залишатися біля дверей", "nextSceneId": "scene_end_lose" }
+        {
+          "text": "Ретельно оглянути сходи на наявність пасток (Логіка +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Заплющити очі та зробити крок навмання (Інтуїція +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "intuition": 1 }
+        }
       ]
     },
     {
-      "id": "scene_garden",
-      "text": "У саду ви знаходите стару альтанку, але через блискавку дерево падає поруч із вами. Повертатися пізно.",
-      "backgroundImageName": "bg_castle_garden",
+      "id": "scene_hall_neutral",
+      "backgroundImageName": "bg_castle_hall",
+      "dialogue": [
+        { "characterName": "Незнайомець", "text": "Ха-ха! Гумор — це добре. Заходь, розважиш мене." },
+        { "characterName": "Автор", "text": "Всередині пахне старовиною та вином. Ви оглядаєтесь навколо." },
+        { "characterName": "Автор", "text": "На столі лежить дивна книга та компас. До чого тягнеться рука?" }
+      ],
       "choices": [
-        { "text": "Бігти до замку", "nextSceneId": "scene_hall" }
+        {
+          "text": "Вивчити старовинні карти у книзі (Логіка +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Взяти компас, який показує не на північ (Інтуїція +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "intuition": 1 }
+        }
       ]
     },
     {
-      "id": "scene_end_win",
-      "text": "Ви знайшли таємну кімнату з артефактом! Ви розгадали таємницю замку. Вітаємо, це перемога!",
+      "id": "scene_hall_logic",
+      "backgroundImageName": "bg_castle_hall",
+      "dialogue": [
+        { "characterName": "Незнайомець", "text": "Твої слова логічні. Прагматичні люди — рідкість у цих стінах. Проходь." },
+        { "characterName": "Автор", "text": "Ви переступаєте поріг. Зала освітлена свічками. На стіні висить складний механічний годинник." },
+        { "characterName": "Автор", "text": "Він іде назад. Як ви вчините?" }
+      ],
+      "choices": [
+        {
+          "text": "Спробувати розгадати математичний шифр годинника (Логіка +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Прислухатися до ритму серця, ігноруючи годинник (Інтуїція +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "intuition": 1 }
+        }
+      ]
+    },
+    {
+      "id": "scene_hall_intuition",
+      "backgroundImageName": "bg_castle_hall",
+      "dialogue": [
+        { "characterName": "Незнайомець", "text": "Ти знаєш цю пісню?.. Дивно. Магія веде тебе. Заходь." },
+        { "characterName": "Автор", "text": "Ви опиняєтесь у залі, де тіні на стінах наче танцюють під вашу мелодію." },
+        { "characterName": "Автор", "text": "Раптом одна з тіней вказує на лівий коридор. Що робити?" }
+      ],
+      "choices": [
+        {
+          "text": "Проігнорувати містику і піти туди, де ширший прохід (Логіка +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Довіритися знаку тіні та піти ліворуч (Інтуїція +1)",
+          "nextSceneId": "scene_corridor_choice",
+          "statChanges": { "intuition": 1 }
+        }
+      ]
+    },
+    {
+      "id": "scene_corridor_choice",
+      "backgroundImageName": "bg_castle_corridor",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Усі ваші попередні рішення привели вас сюди — у Глибокий Коридор." },
+        { "characterName": "Автор", "text": "Стіни починають звужуватися, а попереду з'являються три важелі: Червоний, Синій та Зелений." },
+        { "characterName": "Автор", "text": "Який важіль активувати, щоб відкрити прохід далі?" }
+      ],
+      "choices": [
+        {
+          "text": "Синій — за схемою на стіні це логічний вихід (Логіка +1)",
+          "nextSceneId": "scene_pre_final",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Червоний — серце підказує, що це правильний шлях (Інтуїція +1)",
+          "nextSceneId": "scene_pre_final",
+          "statChanges": { "intuition": 1 }
+        },
+        {
+          "text": "Зелений — смикнути навмання (Без статів)",
+          "nextSceneId": "scene_pre_final"
+        }
+      ]
+    },
+    {
+      "id": "scene_pre_final",
+      "backgroundImageName": "bg_castle_corridor",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Стіни зупинилися. Попереду засяяло світло фінальної зали." },
+        { "characterName": "Автор", "text": "Ви робите останній крок. Які двері ви штовхнете перед собою?" }
+      ],
+      "choices": [
+        {
+          "text": "Важкі залізні (Логіка +1)",
+          "nextSceneId": "logic_gate",
+          "statChanges": { "logic": 1 }
+        },
+        {
+          "text": "Сяючі кришталеві (Інтуїція +1)",
+          "nextSceneId": "logic_gate",
+          "statChanges": { "intuition": 1 }
+        }
+      ]
+    },
+    {
+      "id": "scene_end_logic",
       "backgroundImageName": "bg_castle_win",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Фінал Логіки! Ви набрали мінімум 3 бали розуму. Ваш холодний аналіз допоміг вам повністю підкорити цей замок." }
+      ],
       "choices": []
     },
     {
-      "id": "scene_end_lose",
-      "text": "Ви задовго чекали у темряві. Хтось або щось знайшло вас... Гра закінчена.",
+      "id": "scene_end_intuition",
+      "backgroundImageName": "bg_castle_win_alt",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Фінал Інтуїції! Ви набрали мінімум 3 бали чуття. Шосте чуття бездоганно провело вас крізь усі пастки." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "scene_end_balance",
+      "backgroundImageName": "bg_castle_balance",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Прихований Фінал Гармонії! Ваші Логіка та Інтуїція збалансовані (набрано однаково успішних балів). Ви стали новим володарем замку." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "scene_end_default",
       "backgroundImageName": "bg_castle_lose",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Звичайна кінцівка. Ви ділилися між розумом та серцем, але ніде не досягли прохідного балу 3. Замок відпускає вас ні з чим." }
+      ],
       "choices": []
     }
   ]
