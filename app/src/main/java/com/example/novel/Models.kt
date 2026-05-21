@@ -8,27 +8,29 @@ data class Story(
 )
 
 // Список історій
-data class StoriesList(
-    val stories: List<Story>
-)
+data class StoriesList(val stories: List<Story>)
 
 // Опис однієї репліки в грі
-data class DialogueLine(
-    val characterName: String,
-    val text: String
+data class DialogueLine(val characterName: String, val text: String)
+
+// Клас для зберігання інформації про динамічне розгалуження
+data class ConditionalRoute(
+    val defaultSceneId: String,
+    val balanceSceneId: String?,
+    val prefix: String
 )
 
 // Варіант вибору в грі
 data class Choice(
     val text: String,
     val nextSceneId: String,
-    val statChanges: Map<String, Int>? = null
+    val statChanges: Map<String, Int>? = null,
+    val conditionalRoutes: ConditionalRoute? = null // Поле для перевірки статів
 )
 
 // Одна сцена (екран) гри
 data class Scene(
     val id: String,
-    val text: String,
     val backgroundImageName: String,
     val dialogue: List<DialogueLine>,
     val choices: List<Choice>

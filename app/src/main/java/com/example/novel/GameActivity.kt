@@ -57,12 +57,8 @@ class GameActivity : AppCompatActivity() {
             finish()
         }
 
-        viewTapTarget.setOnClickListener {
-            advanceDialogue()
-        }
-        storyTextView.setOnClickListener {
-            advanceDialogue()
-        }
+        viewTapTarget.setOnClickListener { advanceDialogue() }
+        storyTextView.setOnClickListener { advanceDialogue() }
     }
 
     private fun displayScene(scene: Scene) {
@@ -89,9 +85,7 @@ class GameActivity : AppCompatActivity() {
     // Функція прокручування діалогу всередині однієї сцени
     private fun advanceDialogue() {
         val scene = currentScene ?: return
-
-        // Якщо на екрані ВЖЕ показані кнопки вибору, кліки по екрану не повинні нічого робити
-        if (choicesContainer.childCount > 0) return
+        if (choicesContainer.childCount > 0) return // Якщо на екрані ВЖЕ показані кнопки вибору, кліки по екрану не повинні нічого робити
 
         if (currentLineIndex < scene.dialogue.size - 1) {
             currentLineIndex++
@@ -102,7 +96,7 @@ class GameActivity : AppCompatActivity() {
                 updateDialogueUI()
             }
         } else {
-            // Про всяк випадок, якщо кнопок не було, а текст закінчився (наприклад, фінал)
+            // Якщо кнопок не було, а текст закінчився (наприклад, фінал)
             if (scene.choices.isEmpty() && choicesContainer.childCount == 0) {
                 showChoices(scene)
             }
@@ -156,7 +150,48 @@ class GameActivity : AppCompatActivity() {
                         }
                     }
 
-                    navigateToScene(choice.nextSceneId)
+                    // Універсальна перевірка умовних розгалужень
+                    if (choice.conditionalRoutes != null) {
+                        val routes = choice.conditionalRoutes
+                        val passingScores = storyContent.storySettings.passingScores
+
+                        // Фільтруємо ті стати, що подолали поріг
+                        val qualifiedStats = playerStats.filter { (statName, score) ->
+                            val threshold = passingScores[statName] ?: 0
+                            score >= threshold
+                        }
+
+                        val targetSceneId = when {
+                            // Кейс 1: Жоден стат не пройшов поріг -> дефолтна сцена з JSON
+                            qualifiedStats.isEmpty() -> routes.defaultSceneId
+
+                            // Кейс 2: Тільки один стат подолав поріг -> склеюємо префікс + назва стату
+                            qualifiedStats.size == 1 -> "${routes.prefix}${qualifiedStats.keys.first()}"
+
+                            // Кейс 3: Кілька статів подолали поріг
+                            else -> {
+                                val maxScore = qualifiedStats.maxOf { it.value }
+                                val leaders = qualifiedStats.filter { it.value == maxScore }
+
+                                if (leaders.size == 1) {
+                                    "${routes.prefix}${leaders.keys.first()}"
+                                } else {
+                                    // Нічия: перевіряємо чи є сцена балансу в налаштуваннях та в маршруті
+                                    if (storyContent.storySettings.hasBalanceEnding && routes.balanceSceneId != null) {
+                                        routes.balanceSceneId
+                                    } else {
+                                        // Якщо балансу немає — беремо за останнім вибором
+                                        val finalStat = if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
+                                        "${routes.prefix}$finalStat"
+                                    }
+                                }
+                            }
+                        }
+                        navigateToScene(targetSceneId)
+                    } else {
+                        // Якщо це звичайний перехід без умов
+                        navigateToScene(choice.nextSceneId)
+                    }
                 }
             }
             choicesContainer.addView(button)
@@ -164,56 +199,6 @@ class GameActivity : AppCompatActivity() {
     }
 
     private fun navigateToScene(sceneId: String) {
-        // Перехоплюємо технічний ID "logic_gate" для комплексного підрахунку статів
-        if (sceneId == "logic_gate") {
-            val passingScores = storyContent.storySettings.passingScores
-
-            // Відфільтровуємо лише ті стати, які НАБРАЛИ прохідний бал
-            val qualifiedStats = playerStats.filter { (statName, score) ->
-                val threshold = passingScores[statName] ?: 0
-                score >= threshold
-            }
-
-            when {
-                // КЕЙС 1: Жоден стат не набрав прохідного балу -> Дефолтний стандартний фінал
-                qualifiedStats.isEmpty() -> {
-                    navigateToScene("scene_end_default")
-                }
-
-                // КЕЙС 2: Тільки один стат успішно подолав поріг -> Запускаємо його фінал
-                qualifiedStats.size == 1 -> {
-                    val winningStat = qualifiedStats.keys.first()
-                    navigateToScene("scene_end_$winningStat")
-                }
-
-                // КЕЙС 3: Кілька статів набрали прохідний бал
-                else -> {
-                    // Знаходимо максимальний бал серед тих, хто пройшов поріг
-                    val maxScore = qualifiedStats.maxOf { it.value }
-                    val leaders = qualifiedStats.filter { it.value == maxScore }
-
-                    if (leaders.size == 1) {
-                        // Якщо є один чіткий лідер за балами (наприклад 15 проти 13)
-                        val winningStat = leaders.keys.first()
-                        navigateToScene("scene_end_$winningStat")
-                    } else {
-                        // КЕЙС 4: Драматична нічия! Два або більше статів мають однакові максимальні бали (наприклад 13 і 13)
-                        if (storyContent.storySettings.hasBalanceEnding) {
-                            // Якщо в цій історії передбачена прихована сцена балансу
-                            navigateToScene("scene_end_balance")
-                        } else {
-                            // Якщо сцени балансу немає -> фінал визначається ОСТАННІМ обраним балом
-                            // Якщо і останнього вибору не було (раптом що), беремо перший лідируючий стат
-                            val finalStat = if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
-                            navigateToScene("scene_end_$finalStat")
-                        }
-                    }
-                }
-            }
-            return
-        }
-
-        // Звичайний пошук сцени в файлі JSON
         val nextScene = storyContent.scenes.find { it.id == sceneId }
         if (nextScene != null) {
             displayScene(nextScene)
