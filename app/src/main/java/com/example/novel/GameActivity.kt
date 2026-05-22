@@ -12,68 +12,80 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
 import java.io.IOException
 
+/**
+ * Екран ігрового процесу візуальної новели.
+ * Керує відображенням сцен, діалогами, рендером динамічних кнопок та інтерфейсом гри.
+ */
 class GameActivity : AppCompatActivity() {
 
+    /** Елементи графічного інтерфейсу (UI) */
     private lateinit var backgroundImageView: ImageView
     private lateinit var characterNameTextView: TextView
     private lateinit var storyTextView: TextView
     private lateinit var choicesContainer: LinearLayout
     private lateinit var viewTapTarget: View
 
+    /** Ігрові дані та об'єкти стану */
     private lateinit var storyContent: StoryContent
     private var currentScene: Scene? = null
-    private var lastChangedStat: String? = null// Змінна для відстеження статусу, який змінився ОСТАННІМ у грі
-    private var currentLineIndex = 0// Індекс поточної репліки всередині сцени
-    private val playerStats = mutableMapOf<String, Int>()// Система статів (зберігаємо назву стату та кількість балів)
+    private var currentLineIndex = 0
+    private val session = PlayerSession() // Ініціалізація ООП сесії гравця
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_game)
 
+        /** Прив'язка елементів розмітки XML */
         backgroundImageView = findViewById(R.id.imageViewBackground)
         characterNameTextView = findViewById(R.id.textViewCharacterName)
         storyTextView = findViewById(R.id.textViewStoryText)
         choicesContainer = findViewById(R.id.choicesContainer)
         viewTapTarget = findViewById(R.id.viewTapTarget)
 
+        /** Отримання ідентифікатора історії та ініціалізація завантаження контенту */
         val storyId = intent.getStringExtra("STORY_ID")
-
         if (storyId != null) {
-            val jsonFileName = "${storyId}.json"
-            val jsonString = loadJsonFromAssets(jsonFileName)
-
-            if (jsonString != null) {
-                val gson = Gson()
-                storyContent = gson.fromJson(jsonString, StoryContent::class.java)
-
-                if (storyContent.scenes.isNotEmpty()) {
-                    displayScene(storyContent.scenes[0])
-                }
-            } else {
-                Toast.makeText(this, "Файл історії не знайдено!", Toast.LENGTH_LONG).show()
-                finish()
-            }
+            setupStoryGame(storyId)
         } else {
             finish()
         }
 
+        /** Встановлення слухачів для прокручування тексту по тапу на екран */
         viewTapTarget.setOnClickListener { advanceDialogue() }
         storyTextView.setOnClickListener { advanceDialogue() }
     }
 
+    /**
+     * Завантажує JSON файл історії з assets та запускає першу сцену
+     */
+    private fun setupStoryGame(storyId: String) {
+        val jsonFileName = "${storyId}.json"
+        val jsonString = loadJsonFromAssets(jsonFileName)
+
+        if (jsonString != null) {
+            storyContent = Gson().fromJson(jsonString, StoryContent::class.java)
+            if (storyContent.scenes.isNotEmpty()) {
+                displayScene(storyContent.scenes[0])
+            }
+        } else {
+            Toast.makeText(this, "Файл історії не знайдено!", Toast.LENGTH_LONG).show()
+            finish()
+        }
+    }
+
+    /**
+     * Оновлює графічний стан екрану під нову сцену: змінює фон, скидає лічильник рядків
+     */
     private fun displayScene(scene: Scene) {
         currentScene = scene
         currentLineIndex = 0
         choicesContainer.removeAllViews()
 
-        // Зміна фону
+        /** Безпечне завантаження графічного ресурсу за його текстовим ім'ям з JSON */
         val imageId = resources.getIdentifier(scene.backgroundImageName, "drawable", packageName)
-        if (imageId != 0) {
-            backgroundImageView.setImageResource(imageId)
-        } else {
-            backgroundImageView.setImageResource(android.R.color.background_dark)
-        }
+        backgroundImageView.setImageResource(if (imageId != 0) imageId else android.R.color.background_dark)
 
+        /** Особливий кейс: якщо в сцені всього 1 рядок, кнопки вибору з'являються одразу */
         if (scene.dialogue.size <= 1 && scene.choices.isNotEmpty()) {
             updateDialogueUI()
             showChoices(scene)
@@ -82,13 +94,17 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    // Функція прокручування діалогу всередині однієї сцени
+    /**
+     * Керує кроком прокручування реплік діалогу всередині поточної сцени
+     */
     private fun advanceDialogue() {
         val scene = currentScene ?: return
-        if (choicesContainer.childCount > 0) return // Якщо на екрані ВЖЕ показані кнопки вибору, кліки по екрану не повинні нічого робити
+        /** Блокуємо гортання тексту, якщо на екрані вже є активні кнопки вибору */
+        if (choicesContainer.childCount > 0) return
 
         if (currentLineIndex < scene.dialogue.size - 1) {
             currentLineIndex++
+            /** Якщо дійшли до останнього рядка тексту — виводимо кнопки дій */
             if (currentLineIndex == scene.dialogue.size - 1 && scene.choices.isNotEmpty()) {
                 updateDialogueUI()
                 showChoices(scene)
@@ -96,14 +112,16 @@ class GameActivity : AppCompatActivity() {
                 updateDialogueUI()
             }
         } else {
-            // Якщо кнопок не було, а текст закінчився (наприклад, фінал)
+            /** Безпечний виклик завершення, якщо сценарний текст закінчився без вибору (кінцівка гри) */
             if (scene.choices.isEmpty() && choicesContainer.childCount == 0) {
                 showChoices(scene)
             }
         }
     }
 
-    // Оновлення тексту та імені на екрані
+    /**
+     * Відображає поточний рядок тексту та ім'я мовця на екрані смартфона
+     */
     private fun updateDialogueUI() {
         val scene = currentScene ?: return
         if (scene.dialogue.isNotEmpty() && currentLineIndex < scene.dialogue.size) {
@@ -113,11 +131,13 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    // Виведення кнопок вибору на екран
+    /**
+     * Генератор динамічних кнопок вибору з перевіркою валідації умов (статів та інвентарю)
+     */
     private fun showChoices(scene: Scene) {
         choicesContainer.removeAllViews()
 
-        // Фінал історії (немає виборів у JSON)
+        /** Якщо масив виборів порожній — це фінальна сцена, створюємо кнопку повернення в меню */
         if (scene.choices.isEmpty()) {
             val backButton = Button(this).apply {
                 text = "Повернутися до бібліотеки"
@@ -127,77 +147,56 @@ class GameActivity : AppCompatActivity() {
             return
         }
 
-        // Створення динамічних кнопок вибору
         for (choice in scene.choices) {
+            /** Перевірка умови наявності необхідної кількості статів */
+            val isStatConditionMet = choice.requiredStatName == null ||
+                    session.getStatScore(choice.requiredStatName) >= (choice.requiredStatValue ?: 0)
+
+            /** Перевірка умови наявності сюжетного предмета в сесії */
+            val isItemConditionMet = choice.requiredItem == null || session.hasItem(choice.requiredItem)
+
+            val isButtonEnabled = isStatConditionMet && isItemConditionMet
+
             val button = Button(this).apply {
-                text = choice.text
+                /** Динамічне формування тексту кнопки з підказками про заблоковані вимоги */
+                var buttonText = choice.text
+                if (!isStatConditionMet) buttonText += " [Потрібно: ${choice.requiredStatName} ${choice.requiredStatValue}]"
+                if (!isItemConditionMet) buttonText += " [Потрібен предмет: ${choice.requiredItem}]"
+                text = buttonText
+
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    setMargins(0, 8, 0, 8)
-                }
+                ).apply { setMargins(0, 8, 0, 8) }
+
+                /** Візуальне блокування кнопки (робимо напівпрозорою) */
+                isEnabled = isButtonEnabled
+                alpha = if (isButtonEnabled) 1.0f else 0.5f
 
                 setOnClickListener {
-                    // Нараховуємо стати
-                    choice.statChanges?.forEach { (statName, valChange) ->
-                        val currentVal = playerStats[statName] ?: 0
-                        playerStats[statName] = currentVal + valChange
+                    /** Нараховуємо стати через менеджер сесії */
+                    choice.statChanges?.let { session.applyStatChanges(it) }
 
-                        // ЗАПАМ'ЯТОВУЄМО ОСТАННІЙ ЗМІНЕНИЙ СТАТ
-                        if (valChange != 0) {
-                            lastChangedStat = statName
-                        }
-                    }
+                    /** Видаємо предмет гравцю, якщо він прописаний у кнопці */
+                    choice.awardItem?.let { session.addItem(it) }
 
-                    // Універсальна перевірка умовних розгалужень
-                    if (choice.conditionalRoutes != null) {
-                        val routes = choice.conditionalRoutes
-                        val passingScores = storyContent.storySettings.passingScores
-
-                        // Фільтруємо ті стати, що подолали поріг
-                        val qualifiedStats = playerStats.filter { (statName, score) ->
-                            val threshold = passingScores[statName] ?: 0
-                            score >= threshold
-                        }
-
-                        val targetSceneId = when {
-                            // Кейс 1: Жоден стат не пройшов поріг -> дефолтна сцена з JSON
-                            qualifiedStats.isEmpty() -> routes.defaultSceneId
-
-                            // Кейс 2: Тільки один стат подолав поріг -> склеюємо префікс + назва стату
-                            qualifiedStats.size == 1 -> "${routes.prefix}${qualifiedStats.keys.first()}"
-
-                            // Кейс 3: Кілька статів подолали поріг
-                            else -> {
-                                val maxScore = qualifiedStats.maxOf { it.value }
-                                val leaders = qualifiedStats.filter { it.value == maxScore }
-
-                                if (leaders.size == 1) {
-                                    "${routes.prefix}${leaders.keys.first()}"
-                                } else {
-                                    // Нічия: перевіряємо чи є сцена балансу в налаштуваннях та в маршруті
-                                    if (storyContent.storySettings.hasBalanceEnding && routes.balanceSceneId != null) {
-                                        routes.balanceSceneId
-                                    } else {
-                                        // Якщо балансу немає — беремо за останнім вибором
-                                        val finalStat = if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
-                                        "${routes.prefix}$finalStat"
-                                    }
-                                }
-                            }
-                        }
-                        navigateToScene(targetSceneId)
+                    /** Визначаємо шлях переходу: за формулою розгалуження або прямим лінійним ID */
+                    val targetSceneId = if (choice.conditionalRoutes != null) {
+                        session.calculateTargetScene(choice.conditionalRoutes, storyContent.storySettings)
                     } else {
-                        // Якщо це звичайний перехід без умов
-                        navigateToScene(choice.nextSceneId)
+                        choice.nextSceneId
                     }
+
+                    navigateToScene(targetSceneId)
                 }
             }
             choicesContainer.addView(button)
         }
     }
 
+    /**
+     * Здійснює пошук сцени за її ідентифікатором у завантаженому списку та перемикає екран
+     */
     private fun navigateToScene(sceneId: String) {
         val nextScene = storyContent.scenes.find { it.id == sceneId }
         if (nextScene != null) {
@@ -207,7 +206,9 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    // Функція для читання з assets
+    /**
+     * Допоміжний метод для зчитування сирого тексту з папки Assets програми
+     */
     private fun loadJsonFromAssets(fileName: String): String? {
         return try {
             val inputStream = assets.open(fileName)

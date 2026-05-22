@@ -125,13 +125,41 @@
       "id": "scene_forest_standard_3",
       "backgroundImageName": "bg_forest_road",
       "dialogue": [
-        { "characterName": "Автор", "text": "Сцена 3. Ви стоїте на дорозі до міста. Попереду фінальний вибір." }
+        { "characterName": "Автор", "text": "Сцена 3. Ви стоїте на дорозі до міста. Тут ви можете обміняти накопичені знання на цінні речі у торговця." }
       ],
       "choices": [
         {
-          "text": "Пройти через головну браму (Скаут +1)",
+          "text": "Придбати стару карту місцевості (Вимагає Скаут 2)",
+          "nextSceneId": "scene_gate_interaction",
+          "requiredStatName": "scout",
+          "requiredStatValue": 2,
+          "awardItem": "Стара карта"
+        },
+        {
+          "text": "Отримати таємничий Амулет лісу (Вимагає Природа 2)",
+          "nextSceneId": "scene_gate_interaction",
+          "requiredStatName": "nature",
+          "requiredStatValue": 2,
+          "awardItem": "Амулет лісу"
+        },
+        {
+          "text": "Промандрувати повз без додаткових речей (Нейтрально)",
+          "nextSceneId": "scene_gate_interaction"
+        }
+      ]
+    },
+    {
+      "id": "scene_gate_interaction",
+      "backgroundImageName": "bg_forest_road",
+      "dialogue": [
+        { "characterName": "Автор", "text": "Ви підходите до брами міста. Вартові влаштували ретельний догляд усіх подорожніх. Як ви вчините?" }
+      ],
+      "choices": [
+        {
+          "text": "Показати приховану стежку на карті (Потрібна Стара карта. Дає Скаут +1)",
           "nextSceneId": "DYNAMIC_CHECK",
           "statChanges": { "scout": 1 },
+          "requiredItem": "Стара карта",
           "conditionalRoutes": {
             "defaultSceneId": "scene_end_default",
             "balanceSceneId": "scene_end_balance",
@@ -139,9 +167,19 @@
           }
         },
         {
-          "text": "Обійти місто вздовж річки (Природа +1)",
+          "text": "Зачарувати варту магією амулета (Потрібен Амулет лісу. Дає Природа +1)",
           "nextSceneId": "DYNAMIC_CHECK",
           "statChanges": { "nature": 1 },
+          "requiredItem": "Амулет лісу",
+          "conditionalRoutes": {
+            "defaultSceneId": "scene_end_default",
+            "balanceSceneId": "scene_end_balance",
+            "prefix": "scene_end_"
+          }
+        },
+        {
+          "text": "Просто встати у загальну довгу чергу (Нейтрально)",
+          "nextSceneId": "DYNAMIC_CHECK",
           "conditionalRoutes": {
             "defaultSceneId": "scene_end_default",
             "balanceSceneId": "scene_end_balance",

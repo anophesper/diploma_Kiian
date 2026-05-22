@@ -1,5 +1,8 @@
 package com.example.novel
 
+/**
+ * Опис базової інформації про історію для відображення у головному меню
+ */
 data class Story(
     val id: String,
     val title: String,
@@ -7,28 +10,45 @@ data class Story(
     val coverImageName: String
 )
 
-// Список історій
+/**
+ * Кореневий контейнер для списку історій, що завантажується з головного файлу конфігурації
+ */
 data class StoriesList(val stories: List<Story>)
 
-// Опис однієї репліки в грі
+/**
+ * Представляє один рядок тексту в діалозі гри
+ */
 data class DialogueLine(val characterName: String, val text: String)
 
-// Клас для зберігання інформації про динамічне розгалуження
+/**
+ * Контейнер для налаштувань розгалуження сюжету залежно від накопичених статів.
+ * Використовується на кнопках з динамічною перевіркою
+ */
 data class ConditionalRoute(
     val defaultSceneId: String,
     val balanceSceneId: String?,
     val prefix: String
 )
 
-// Варіант вибору в грі
+/**
+ * Представляє кнопку вибору всередині сцени з усіма її механіками:
+ * зміна статів, перевірка умов та маніпуляції з предметами
+ */
 data class Choice(
     val text: String,
     val nextSceneId: String,
     val statChanges: Map<String, Int>? = null,
-    val conditionalRoutes: ConditionalRoute? = null // Поле для перевірки статів
+    val conditionalRoutes: ConditionalRoute? = null,
+
+    val requiredStatName: String? = null,
+    val requiredStatValue: Int? = null,
+    val awardItem: String? = null,
+    val requiredItem: String? = null
 )
 
-// Одна сцена (екран) гри
+/**
+ * Модель сюжетної сцени, яка містить медіа-дані, чергу реплік та варіанти дій
+ */
 data class Scene(
     val id: String,
     val backgroundImageName: String,
@@ -36,13 +56,18 @@ data class Scene(
     val choices: List<Choice>
 )
 
+/**
+ * Глобальні налаштування поточної історії, що задають прохідні пороги для фіналів та проміжних перевірок
+ */
 data class StorySettings(
     val passingScores: Map<String, Int>,
-    val hasBalanceEnding: Boolean // Чи передбачений в історії прихований фінал
+    val hasBalanceEnding: Boolean
 )
 
-// поки треба подумати
+/**
+ * Повний вміст JSON-файлу конкретної історії
+ */
 data class StoryContent(
-    val storySettings: StorySettings, // Додали налаштування порогів
+    val storySettings: StorySettings,
     val scenes: List<Scene>
 )
