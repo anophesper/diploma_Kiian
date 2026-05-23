@@ -5,25 +5,18 @@ package com.example.novel
  * та обчислює маршрути умовних переходів
  */
 class PlayerSession {
-
     /** Внутрішні структури збереження стану (захищені від прямої неконтрольованої зміни ззовні) */
     private val stats = mutableMapOf<String, Int>()
     private val items = mutableSetOf<String>()
+    private val relationships = mutableMapOf<String, Int>()
 
     /** Зберігає назву стату, який було змінено останнім. Використовується для вирішення нічиєї */
     var lastChangedStat: String? = null
         private set
 
-    /** Повертає поточну кількість балів для конкретного стату */
-    fun getStatScore(statName: String): Int = stats[statName] ?: 0
-
-    /** Перевіряє, чи є предмет у фоновому інвентарі гравця */
-    fun hasItem(itemName: String): Boolean = items.contains(itemName)
-
-    /** Додає предмет до інвентарю гравця */
-    fun addItem(itemName: String) {
-        items.add(itemName)
-    }
+    fun getStatScore(statName: String): Int = stats[statName] ?: 0 /** Повертає поточну кількість балів для конкретного стату */
+    fun hasItem(itemName: String): Boolean = items.contains(itemName) /** Перевіряє, чи є предмет у фоновому інвентарі гравця */
+    fun addItem(itemName: String) { items.add(itemName) } /** Додає предмет до інвентарю гравця */
 
     /**
      * Оновлює значення статів на основі переданої мапи змін
@@ -35,6 +28,15 @@ class PlayerSession {
                 stats[statName] = getStatScore(statName) + valChange
                 lastChangedStat = statName
             }
+        }
+    }
+
+    fun getRelationshipScore(characterId: String): Int = relationships[characterId] ?: 0 /** Повертає рівень стосунків із конкретним персонажем */
+
+    /** Нараховує або віднімає бали стосунків із компаньйонами */
+    fun applyRelationshipChanges(changes: Map<String, Int>) {
+        changes.forEach { (charId, valChange) ->
+            relationships[charId] = getRelationshipScore(charId) + valChange
         }
     }
 
@@ -69,11 +71,27 @@ class PlayerSession {
                         routes.balanceSceneId
                     } else {
                         /** Якщо баланс не передбачено, перемагає той стат, який змінився останнім */
-                        val finalStat = if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
+                        val finalStat =
+                            if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
                         "${routes.prefix}$finalStat"
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Обчислює наступну сцену на основі рівня стосунків з конкретним компаньйоном.
+     * Ігнорує поточні стати гравця.
+     */
+    fun calculateCompanionScene(routes: ConditionalRoute, settings: StorySettings, companionId: String): String {
+        val currentScore = getRelationshipScore(companionId)
+        val requiredThreshold = settings.passingScores[companionId] ?: 0
+
+        return if (currentScore >= requiredThreshold) {
+            "${routes.prefix}$companionId"
+        } else {
+            routes.defaultSceneId
         }
     }
 }

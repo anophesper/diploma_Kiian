@@ -20,6 +20,8 @@ class GameActivity : AppCompatActivity() {
 
     /** Елементи графічного інтерфейсу (UI) */
     private lateinit var backgroundImageView: ImageView
+    private lateinit var leftCharacterImageView: ImageView
+    private lateinit var rightCharacterImageView: ImageView
     private lateinit var characterNameTextView: TextView
     private lateinit var storyTextView: TextView
     private lateinit var choicesContainer: LinearLayout
@@ -29,7 +31,7 @@ class GameActivity : AppCompatActivity() {
     private lateinit var storyContent: StoryContent
     private var currentScene: Scene? = null
     private var currentLineIndex = 0
-    private val session = PlayerSession() // Ініціалізація ООП сесії гравця
+    private val session = PlayerSession()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +39,8 @@ class GameActivity : AppCompatActivity() {
 
         /** Прив'язка елементів розмітки XML */
         backgroundImageView = findViewById(R.id.imageViewBackground)
+        leftCharacterImageView = findViewById(R.id.imageViewLeftCharacter)
+        rightCharacterImageView = findViewById(R.id.imageViewRightCharacter)
         characterNameTextView = findViewById(R.id.textViewCharacterName)
         storyTextView = findViewById(R.id.textViewStoryText)
         choicesContainer = findViewById(R.id.choicesContainer)
@@ -120,7 +124,7 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Відображає поточний рядок тексту та ім'я мовця на екрані смартфона
+     * Оновлює текст інтерфейсу та динамічно керує спрайтами персонажів
      */
     private fun updateDialogueUI() {
         val scene = currentScene ?: return
@@ -128,6 +132,35 @@ class GameActivity : AppCompatActivity() {
             val currentLine = scene.dialogue[currentLineIndex]
             characterNameTextView.text = currentLine.characterName
             storyTextView.text = currentLine.text
+
+            if (currentLine.characterId == null) {
+                characterNameTextView.text = "Автор"
+                leftCharacterImageView.visibility = View.GONE
+                rightCharacterImageView.visibility = View.GONE
+                return
+            }
+
+            val character = storyContent.storySettings.characters.find { it.id == currentLine.characterId }
+
+            if (character != null) {
+                characterNameTextView.text = character.name
+                val spriteId = resources.getIdentifier(character.imageName, "drawable", packageName)
+
+                if (character.type == CharacterType.MC) {
+                    if (spriteId != 0) rightCharacterImageView.setImageResource(spriteId)
+                    rightCharacterImageView.visibility = View.VISIBLE
+                    leftCharacterImageView.visibility =
+                        View.GONE
+                } else {
+                    if (spriteId != 0) leftCharacterImageView.setImageResource(spriteId)
+                    leftCharacterImageView.visibility = View.VISIBLE
+                    rightCharacterImageView.visibility = View.GONE
+                }
+            } else {
+                characterNameTextView.text = currentLine.characterId
+                leftCharacterImageView.visibility = View.GONE
+                rightCharacterImageView.visibility = View.GONE
+            }
         }
     }
 
@@ -177,12 +210,21 @@ class GameActivity : AppCompatActivity() {
                     /** Нараховуємо стати через менеджер сесії */
                     choice.statChanges?.let { session.applyStatChanges(it) }
 
+                    /** Нараховуємо бали стосунків з компаньйонами */
+                    choice.relationshipChanges?.let { session.applyRelationshipChanges(it) }
+
                     /** Видаємо предмет гравцю, якщо він прописаний у кнопці */
                     choice.awardItem?.let { session.addItem(it) }
 
                     /** Визначаємо шлях переходу: за формулою розгалуження або прямим лінійним ID */
                     val targetSceneId = if (choice.conditionalRoutes != null) {
-                        session.calculateTargetScene(choice.conditionalRoutes, storyContent.storySettings)
+                        val routes = choice.conditionalRoutes
+
+                        if (routes.checkOnly != null) {
+                            session.calculateCompanionScene(routes, storyContent.storySettings, routes.checkOnly)
+                        } else {
+                            session.calculateTargetScene(routes, storyContent.storySettings)
+                        }
                     } else {
                         choice.nextSceneId
                     }

@@ -2,16 +2,22 @@
   "storySettings": {
     "passingScores": {
       "nature": 2,
-      "scout": 2
+      "scout": 2,
+      "companion_alex": 2
     },
-    "hasBalanceEnding": true
+    "hasBalanceEnding": true,
+    "characters": [
+      { "id": "mc_luna", "name": "Луна", "type": "MC", "imageName": "spr_luna_hero" },
+      { "id": "companion_alex", "name": "Алекс", "type": "COMPANION", "imageName": "spr_alex_companion" },
+      { "id": "npc_guard", "name": "Вартовий міста", "type": "NPC", "imageName": "spr_guard_npc" }
+    ]
   },
   "scenes": [
     {
       "id": "scene_start",
       "backgroundImageName": "bg_forest_start",
       "dialogue": [
-        { "characterName": "Автор", "text": "Ви прокидаєтесь у гущавині лісу. Куди попрямувати?" }
+        { "characterId": null, "text": "Ви прокидаєтесь у гущавині лісу. Куди попрямувати?" }
       ],
       "choices": [
         {
@@ -28,18 +34,22 @@
       "id": "scene_cabin_path",
       "backgroundImageName": "bg_forest_cabin",
       "dialogue": [
-        { "characterName": "Автор", "text": "Біля хатинки ви знаходите інструменти. Що візьмете?" }
+        { "characterId": null, "text": "Біля хатинки вы помічаєте хлопця, який збирає сухі гілки." },
+        { "characterId": "companion_alex", "text": "Ой! Ти хто така? Нечасто зустрінеш тут людей. Я Алекс. Шукаєш щось?" },
+        { "characterId": "mc_luna", "text": "Я... я просто заблукала. Що це за місце?" }
       ],
       "choices": [
         {
-          "text": "Мисливський ніж (Скаут +1)",
+          "text": "Попросити ніж та допомогти йому (Скаут +1, Дружба з Алексом +1)",
           "nextSceneId": "scene_exit_forest",
-          "statChanges": { "scout": 1 }
+          "statChanges": { "scout": 1 },
+          "relationshipChanges": { "companion_alex": 1 }
         },
         {
-          "text": "Засушені лікувальні трави (Природа +1)",
+          "text": "Взяти лікувальні трави і пригостити його відваром (Природа +1, Дружба з Алексом +1)",
           "nextSceneId": "scene_exit_forest",
-          "statChanges": { "nature": 1 }
+          "statChanges": { "nature": 1 },
+          "relationshipChanges": { "companion_alex": 1 }
         }
       ]
     },
@@ -47,18 +57,22 @@
       "id": "scene_river_path",
       "backgroundImageName": "bg_forest_river",
       "dialogue": [
-        { "characterName": "Автор", "text": "Перед вами бурхлива річка. Як переправитись?" }
+        { "characterId": null, "text": "Біля води на великому камені сидить юнак і дивиться на течію." },
+        { "characterId": "companion_alex", "text": "Привіт! Течія сьогодні дуже небезпечна. Будь обережною. Мене звуть Алекс." },
+        { "characterId": "mc_luna", "text": "Привіт, Алексе. Мені потрібно перебратися на тот бік." }
       ],
       "choices": [
         {
-          "text": "Зв'язати пліт з гілок (Скаут +1)",
+          "text": "Запропонувати разом зв'язати пліт (Скаут +1, Дружба з Алексом +1)",
           "nextSceneId": "scene_exit_forest",
-          "statChanges": { "scout": 1 }
+          "statChanges": { "scout": 1 },
+          "relationshipChanges": { "companion_alex": 1 }
         },
         {
-          "text": "Перейти вбрід мілководдям (Природа +1)",
+          "text": "Довіритись його пораді щодо мілководдя (Природа +1, Дружба з Алексом +1)",
           "nextSceneId": "scene_exit_forest",
-          "statChanges": { "nature": 1 }
+          "statChanges": { "nature": 1 },
+          "relationshipChanges": { "companion_alex": 1 }
         }
       ]
     },
@@ -66,13 +80,14 @@
       "id": "scene_exit_forest",
       "backgroundImageName": "bg_forest_edge",
       "dialogue": [
-        { "characterName": "Автор", "text": "Ви успішно вийшли з лісу на відкрите поле. Що робити далі?" }
+        { "characterId": "companion_alex", "text": "Ура, ми вибралися на відкрите поле! Що думаєш робити далі?" }
       ],
       "choices": [
         {
-          "text": "Влаштувати табір за всіма правилами (Скаут +1)",
+          "text": "Запропонувати Алексу розбити професійний табір (Скаут +1, Дружба з Алексом +1)",
           "nextSceneId": "DYNAMIC_CHECK",
           "statChanges": { "scout": 1 },
+          "relationshipChanges": { "companion_alex": 1 },
           "conditionalRoutes": {
             "defaultSceneId": "scene_forest_standard_3",
             "balanceSceneId": "scene_hidden_balance_mid",
@@ -80,9 +95,10 @@
           }
         },
         {
-          "text": "Залишитися під відкритим зоряним небом (Природа +1)",
+          "text": "Запропонувати разом дивитися на зірки (Природа +1, Дружба з Алексом +1)",
           "nextSceneId": "DYNAMIC_CHECK",
           "statChanges": { "nature": 1 },
+          "relationshipChanges": { "companion_alex": 1 },
           "conditionalRoutes": {
             "defaultSceneId": "scene_forest_standard_3",
             "balanceSceneId": "scene_hidden_balance_mid",
@@ -95,7 +111,7 @@
       "id": "scene_hidden_mid_scout",
       "backgroundImageName": "bg_forest_hidden",
       "dialogue": [
-        { "characterName": "Автор", "text": "[Прихована сцена Скаута] Ви знайшли припаси минулих мандрівників!" }
+        { "characterId": "companion_alex", "text": "Дивись, Луно! На моїй карті тут позначено сховок мандрівників. Ми знайшли припаси!" }
       ],
       "choices": [
         { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
@@ -105,7 +121,7 @@
       "id": "scene_hidden_mid_nature",
       "backgroundImageName": "bg_forest_hidden",
       "dialogue": [
-        { "characterName": "Автор", "text": "[Прихована сцена Природи] До вашого табору підійшов лісовий олень." }
+        { "characterId": "companion_alex", "text": "Нічого собі... До тебе підійшов справжній лісовий олень! Ти якась лісова мавка?" }
       ],
       "choices": [
         { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
@@ -115,7 +131,7 @@
       "id": "scene_hidden_balance_mid",
       "backgroundImageName": "bg_forest_hidden",
       "dialogue": [
-        { "characterName": "Автор", "text": "[Прихована сцена Балансу] Ви відчуваєте дивовижну гармонію розуму та лісу." }
+        { "characterId": null, "text": "[Прихована сцена Балансу] Ви разом з Алексом відчуваєте неймовірну гармонію ночі." }
       ],
       "choices": [
         { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
@@ -125,7 +141,9 @@
       "id": "scene_forest_standard_3",
       "backgroundImageName": "bg_forest_road",
       "dialogue": [
-        { "characterName": "Автор", "text": "Сцена 3. Ви стоїте на дорозі до міста. Тут ви можете обміняти накопичені знання на цінні речі у торговця." }
+        { "characterId": "companion_alex", "text": "Ось і дорога до королівського міста. Мені час повертатися до лісу. Бережи себе!" },
+        { "characterId": "mc_luna", "text": "Дякую за допомогу, Алексе! Бувай!" },
+        { "characterId": null, "text": "Ви підходите до торговця на роздоріжжі." }
       ],
       "choices": [
         {
@@ -152,7 +170,7 @@
       "id": "scene_gate_interaction",
       "backgroundImageName": "bg_forest_road",
       "dialogue": [
-        { "characterName": "Автор", "text": "Ви підходите до брами міста. Вартові влаштували ретельний догляд усіх подорожніх. Як ви вчините?" }
+        { "characterId": "npc_guard", "text": "Стій, хто йде! Місто зачинено на карантин. Показуй документи або забирайся геть!" }
       ],
       "choices": [
         {
@@ -178,12 +196,13 @@
           }
         },
         {
-          "text": "Просто встати у загальну довгу чергу (Нейтрально)",
+          "text": "Спробувати домовитися (Перевірка стосунків з Алексом)",
           "nextSceneId": "DYNAMIC_CHECK",
           "conditionalRoutes": {
             "defaultSceneId": "scene_end_default",
             "balanceSceneId": "scene_end_balance",
-            "prefix": "scene_end_"
+            "prefix": "scene_end_",
+            "checkOnly": "companion_alex"
           }
         }
       ]
@@ -192,7 +211,7 @@
       "id": "scene_end_scout",
       "backgroundImageName": "bg_forest_win_scout",
       "dialogue": [
-        { "characterName": "Автор", "text": "Фінал Скаута! Ваші навички допомогли підкорити нові землі." }
+        { "characterId": "mc_luna", "text": "Мої картка та знання допомогли мені пройти. Я в безпеці." }
       ],
       "choices": []
     },
@@ -200,7 +219,16 @@
       "id": "scene_end_nature",
       "backgroundImageName": "bg_forest_win_nature",
       "dialogue": [
-        { "characterName": "Автор", "text": "Фінал Природи! Ви стали справжнім хранителем цього світу." }
+        { "characterId": "mc_luna", "text": "Магія лісу відвела очі варті. Я пройшла крізь стіни." }
+      ],
+      "choices": []
+    },
+    {
+      "id": "scene_end_companion_alex",
+      "backgroundImageName": "bg_forest_win_alex",
+      "dialogue": [
+        { "characterId": "companion_alex", "text": "Стійте! Це моя подруга! Пропустіть її, я ручаюся за неї перед капітаном!" },
+        { "characterId": null, "text": "ФІНАЛ ДРУЖБИ! Завдяки високим стосункам (2+ бали), Алекс прибіг до брами і врятував вас від арешту. Разом ви починаєте нове життя в місті!" }
       ],
       "choices": []
     },
@@ -208,7 +236,7 @@
       "id": "scene_end_balance",
       "backgroundImageName": "bg_forest_win_balance",
       "dialogue": [
-        { "characterName": "Автор", "text": "Фінал Гармонії! Повний баланс усіх ваших рішень." }
+        { "characterId": null, "text": "Фінал Гармонії! Повний баланс усіх ваших рішень." }
       ],
       "choices": []
     },
@@ -216,7 +244,7 @@
       "id": "scene_end_default",
       "backgroundImageName": "bg_forest_lose",
       "dialogue": [
-        { "characterName": "Автор", "text": "Звичайна кінцівка. Ви не виявили яскравих рис характеру." }
+        { "characterId": "npc_guard", "text": "Іди геть, бродяжко! Нам не потрібні зайві роти." }
       ],
       "choices": []
     }

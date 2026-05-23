@@ -15,10 +15,25 @@ data class Story(
  */
 data class StoriesList(val stories: List<Story>)
 
+/** Типи персонажів у грі */
+enum class CharacterType {
+    MC,
+    COMPANION,
+    NPC
+}
+
+/** Опис персонажа для конкретної історії */
+data class StoryCharacter(
+    val id: String,
+    val name: String,
+    val type: CharacterType,
+    val imageName: String
+)
+
 /**
  * Представляє один рядок тексту в діалозі гри
  */
-data class DialogueLine(val characterName: String, val text: String)
+data class DialogueLine( val characterId: String?, val characterName: String?, val text: String)
 
 /**
  * Контейнер для налаштувань розгалуження сюжету залежно від накопичених статів.
@@ -27,7 +42,8 @@ data class DialogueLine(val characterName: String, val text: String)
 data class ConditionalRoute(
     val defaultSceneId: String,
     val balanceSceneId: String?,
-    val prefix: String
+    val prefix: String,
+    val checkOnly: String? = null
 )
 
 /**
@@ -38,6 +54,7 @@ data class Choice(
     val text: String,
     val nextSceneId: String,
     val statChanges: Map<String, Int>? = null,
+    val relationshipChanges: Map<String, Int>? = null,
     val conditionalRoutes: ConditionalRoute? = null,
 
     val requiredStatName: String? = null,
@@ -61,7 +78,8 @@ data class Scene(
  */
 data class StorySettings(
     val passingScores: Map<String, Int>,
-    val hasBalanceEnding: Boolean
+    val hasBalanceEnding: Boolean,
+    val characters: List<StoryCharacter>
 )
 
 /**
