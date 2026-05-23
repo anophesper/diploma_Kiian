@@ -18,6 +18,8 @@ import com.example.novel.data.StoryCharacter
 import com.example.novel.data.StoryContent
 import com.example.novel.data.StoryRepository
 import com.example.novel.utils.IntentKeys
+import com.example.novel.save.SaveData
+import com.example.novel.save.SaveManager
 
 /**
  * Основний екран ігрового процесу візуальної новели.
@@ -45,6 +47,10 @@ class GameActivity : AppCompatActivity() {
     private lateinit var viewTapTarget: View
     /** Репозиторій для завантаження історій */
     private lateinit var storyRepository: StoryRepository
+    /** Менеджер збережень */
+    private lateinit var saveManager: SaveManager
+    /** ID поточної історії */
+    private lateinit var currentStoryId: String
     /** Повний вміст поточної історії */
     private lateinit var storyContent: StoryContent
     /** Поточна сцена */
@@ -59,6 +65,7 @@ class GameActivity : AppCompatActivity() {
         setContentView(R.layout.activity_game)
         initializeViews()
         storyRepository = StoryRepository(this)
+        saveManager = SaveManager(this)
         loadStory()
         setupClickListeners()
     }
@@ -95,6 +102,7 @@ class GameActivity : AppCompatActivity() {
             return
         }
 
+        currentStoryId = storyId
         val loadedStory = storyRepository.loadStoryContent(storyId)
 
         if (loadedStory == null) {
@@ -109,8 +117,11 @@ class GameActivity : AppCompatActivity() {
         }
 
         storyContent = loadedStory
+        val saveData = saveManager.loadGame(storyId)
 
-        if (storyContent.scenes.isNotEmpty()) {
+        if (saveData != null) {
+            restoreSavedProgress(saveData)
+        } else {
             displayScene(storyContent.scenes.first())
         }
     }
@@ -324,6 +335,7 @@ class GameActivity : AppCompatActivity() {
         choice.relationshipChanges?.let { session.applyRelationshipChanges(it) }
         choice.awardItem?.let { session.addItem(it) }
         val targetSceneId = resolveTargetScene(choice)
+        saveProgress(targetSceneId)
         navigateToScene(targetSceneId)
     }
 
@@ -369,5 +381,40 @@ class GameActivity : AppCompatActivity() {
         } else {
             Toast.makeText(this, "Помилка: сцену $sceneId не знайдено", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * Відновлює прогрес із збереження.
+     */
+    private fun restoreSavedProgress(saveData: SaveData) {
+        session.restoreSession(
+            restoredStats = saveData.stats,
+            restoredItems = saveData.items,
+            restoredRelationships = saveData.relationships
+        )
+
+        val savedScene = storyContent.scenes.find {
+            it.id == saveData.currentSceneId
+        }
+
+        if (savedScene != null) {
+            displayScene(savedScene)
+        } else {
+            displayScene(storyContent.scenes.first())
+        }
+    }
+
+    /**
+     * Автоматично зберігає поточний прогрес.
+     */
+    private fun saveProgress(sceneId: String) {
+        val saveData = SaveData(
+            currentSceneId = sceneId,
+            stats = session.getAllStats(),
+            items = session.getAllItems(),
+            relationships = session.getAllRelationships()
+        )
+
+        saveManager.saveGame(currentStoryId, saveData)
     }
 }

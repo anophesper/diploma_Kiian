@@ -99,4 +99,37 @@ class PlayerSession {
             routes.defaultSceneId
         }
     }
+
+    /**
+     * Повертає копію всіх статів гравця.
+     */
+    fun getAllStats(): Map<String, Int> { return stats.toMap() }
+
+    /**
+     * Повертає список усіх предметів гравця.
+     */
+    fun getAllItems(): List<String> { return items.toList() }
+
+    /**
+     * Повертає копію всіх стосунків.
+     */
+    fun getAllRelationships(): Map<String, Int> { return relationships.toMap() }
+
+    /**
+     * Повністю відновлює стан сесії із save-файлу.
+     */
+    fun restoreSession(
+        restoredStats: Map<String, Int>,
+        restoredItems: List<String>,
+        restoredRelationships: Map<String, Int>
+    ) {
+        stats.clear()
+        stats.putAll(restoredStats)
+
+        items.clear()
+        items.addAll(restoredItems)
+
+        relationships.clear()
+        relationships.putAll(restoredRelationships)
+    }
 }
