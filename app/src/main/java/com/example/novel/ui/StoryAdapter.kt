@@ -1,4 +1,4 @@
-package com.example.novel
+package com.example.novel.ui
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,12 +6,19 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.example.novel.R
+import com.example.novel.data.Story
 
+/**
+ * Adapter для відображення списку історій у RecyclerView.
+ */
 class StoryAdapter(
     private val stories: List<Story>,
-    private val onStoryClick: (Story) -> Unit
-) : RecyclerView.Adapter<StoryAdapter.StoryViewHolder>() {
+    private val onStoryClick: (Story) -> Unit) : RecyclerView.Adapter<StoryAdapter.StoryViewHolder>() {
 
+    /**
+     * ViewHolder для одного елемента списку історій.
+     */
     class StoryViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.textViewStoryTitle)
         val description: TextView = view.findViewById(R.id.textViewStoryDescription)

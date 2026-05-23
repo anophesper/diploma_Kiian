@@ -1,4 +1,4 @@
-package com.example.novel
+package com.example.novel.data
 
 /**
  * Опис базової інформації про історію для відображення у головному меню

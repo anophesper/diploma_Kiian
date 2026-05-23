@@ -1,4 +1,4 @@
-package com.example.novel
+package com.example.novel.data
 
 /**
  * Менеджер стану ігрової сесії. Керує статитикою гравця, інвентарем предметів
@@ -11,12 +11,16 @@ class PlayerSession {
     private val relationships = mutableMapOf<String, Int>()
 
     /** Зберігає назву стату, який було змінено останнім. Використовується для вирішення нічиєї */
-    var lastChangedStat: String? = null
-        private set
+    private var lastChangedStat: String? = null
 
-    fun getStatScore(statName: String): Int = stats[statName] ?: 0 /** Повертає поточну кількість балів для конкретного стату */
-    fun hasItem(itemName: String): Boolean = items.contains(itemName) /** Перевіряє, чи є предмет у фоновому інвентарі гравця */
-    fun addItem(itemName: String) { items.add(itemName) } /** Додає предмет до інвентарю гравця */
+    /** Повертає поточну кількість балів для конкретного стату */
+    fun getStatScore(statName: String): Int = stats[statName] ?: 0
+
+    /** Перевіряє, чи є предмет у фоновому інвентарі гравця */
+    fun hasItem(itemName: String): Boolean = items.contains(itemName)
+
+    /** Додає предмет до інвентарю гравця */
+    fun addItem(itemName: String) { items.add(itemName) }
 
     /**
      * Оновлює значення статів на основі переданої мапи змін
@@ -31,7 +35,8 @@ class PlayerSession {
         }
     }
 
-    fun getRelationshipScore(characterId: String): Int = relationships[characterId] ?: 0 /** Повертає рівень стосунків із конкретним персонажем */
+    /** Повертає рівень стосунків із конкретним персонажем */
+    private fun getRelationshipScore(characterId: String): Int = relationships[characterId] ?: 0
 
     /** Нараховує або віднімає бали стосунків із компаньйонами */
     fun applyRelationshipChanges(changes: Map<String, Int>) {
