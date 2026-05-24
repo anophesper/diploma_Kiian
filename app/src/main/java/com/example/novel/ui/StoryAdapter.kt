@@ -8,12 +8,14 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.novel.R
 import com.example.novel.data.Story
+import com.example.novel.save.SaveManager
 
 /**
  * Adapter для відображення списку історій у RecyclerView.
  */
 class StoryAdapter(
     private val stories: List<Story>,
+    private val saveManager: SaveManager,
     private val onStoryClick: (Story) -> Unit) : RecyclerView.Adapter<StoryAdapter.StoryViewHolder>() {
 
     /**
@@ -23,6 +25,7 @@ class StoryAdapter(
         val title: TextView = view.findViewById(R.id.textViewStoryTitle)
         val description: TextView = view.findViewById(R.id.textViewStoryDescription)
         val buttonRead: Button = view.findViewById(R.id.buttonRead)
+        val buttonRestart: Button = view.findViewById(R.id.buttonRestart)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StoryViewHolder {
@@ -36,8 +39,25 @@ class StoryAdapter(
         holder.title.text = story.title
         holder.description.text = story.description
 
+        fun updateButtonsState() {
+            if (saveManager.hasSave(story.id)) {
+                holder.buttonRead.text = "Продовжити"
+                holder.buttonRestart.visibility = View.VISIBLE
+            } else {
+                holder.buttonRead.text = "Читати"
+                holder.buttonRestart.visibility = View.GONE
+            }
+        }
+
+        updateButtonsState()
+
         holder.buttonRead.setOnClickListener {
             onStoryClick(story)
+        }
+
+        holder.buttonRestart.setOnClickListener {
+            saveManager.clearSave(story.id)
+            updateButtonsState()
         }
     }
 

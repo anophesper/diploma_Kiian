@@ -45,6 +45,8 @@ class GameActivity : AppCompatActivity() {
     private lateinit var choicesContainer: LinearLayout
     /** Область натискання для переходу між репліками */
     private lateinit var viewTapTarget: View
+    /** Кнопка виходу в головне меню */
+    private lateinit var exitToMenuButton: Button
     /** Репозиторій для завантаження історій */
     private lateinit var storyRepository: StoryRepository
     /** Менеджер збережень */
@@ -81,6 +83,7 @@ class GameActivity : AppCompatActivity() {
         storyTextView = findViewById(R.id.textViewStoryText)
         choicesContainer = findViewById(R.id.choicesContainer)
         viewTapTarget = findViewById(R.id.viewTapTarget)
+        exitToMenuButton = findViewById(R.id.buttonExitToMenu)
     }
 
     /**
@@ -89,6 +92,7 @@ class GameActivity : AppCompatActivity() {
     private fun setupClickListeners() {
         viewTapTarget.setOnClickListener { advanceDialogue() }
         storyTextView.setOnClickListener { advanceDialogue() }
+        exitToMenuButton.setOnClickListener { finish() }
     }
 
     /**
