@@ -17,10 +17,8 @@ class SaveManager(context: Context) {
      * Зберігає прогрес конкретної історії.
      */
     fun saveGame(storyId: String, saveData: SaveData) {
-        val json = gson.toJson(saveData)
-
         sharedPreferences.edit()
-            .putString("save_$storyId", json)
+            .putString("save_$storyId", gson.toJson(saveData))
             .apply()
     }
 

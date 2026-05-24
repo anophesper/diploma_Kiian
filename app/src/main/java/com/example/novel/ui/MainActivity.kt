@@ -15,6 +15,7 @@ import com.example.novel.utils.IntentKeys
 /**
  * Головний екран гри.
  * Відображає список доступних історій.
+ * Натискання на картку відкриває діалог з деталями та кнопками дій.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -29,22 +30,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Ініціалізує список історій та RecyclerView.
+     * Ініціалізує RecyclerView і завантажує список доступних історій.
      */
     private fun setupStoriesList() {
         val storiesList = storyRepository.loadStoriesList()
 
         if (storiesList != null) {
             val recyclerView = findViewById<RecyclerView>(R.id.recyclerViewStories)
-
             recyclerView.layoutManager = LinearLayoutManager(this)
             val saveManager = SaveManager(this)
 
-            storyAdapter = StoryAdapter(storiesList.stories, saveManager) { selectedStory ->
-                val intent = Intent(this, GameActivity::class.java)
-                intent.putExtra(IntentKeys.STORY_ID, selectedStory.id)
-                startActivity(intent)
-            }
+            storyAdapter = StoryAdapter(
+                stories = storiesList.stories,
+                saveManager = saveManager,
+                onStoryClick = { selectedStory ->
+                    val intent = Intent(this, GameActivity::class.java)
+                    intent.putExtra(IntentKeys.STORY_ID, selectedStory.id)
+                    startActivity(intent)
+                }
+            )
 
             recyclerView.adapter = storyAdapter
         } else {
@@ -52,6 +56,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Оновлює список після повернення з GameActivity,
+     * щоб відобразити актуальний стан кнопки (Читати / Продовжити / Завершено).
+     */
     @SuppressLint("NotifyDataSetChanged")
     override fun onResume() {
         super.onResume()

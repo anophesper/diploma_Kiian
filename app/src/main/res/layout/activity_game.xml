@@ -7,6 +7,7 @@
     android:layout_height="match_parent"
     tools:context=".ui.GameActivity">
 
+    <!-- Фон сцени, розтягнутий на весь екран -->
     <ImageView
         android:id="@+id/imageViewBackground"
         android:layout_width="0dp"
@@ -18,6 +19,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Спрайт персонажа зліва (NPC / COMPANION), прив'язаний до лівого краю і низу -->
     <ImageView
         android:id="@+id/imageViewLeftCharacter"
         android:layout_width="240dp"
@@ -29,6 +31,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Спрайт персонажа справа (MC), прив'язаний до правого краю і низу -->
     <ImageView
         android:id="@+id/imageViewRightCharacter"
         android:layout_width="240dp"
@@ -40,19 +43,14 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <View
-        android:id="@+id/viewTapTarget"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/textContainer"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
+    <!-- Текстовий блок з ім'ям, діалогом та кнопками вибору. Накладається поверх фону -->
     <LinearLayout
         android:id="@+id/textContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
         android:background="#CC000000"
         android:orientation="vertical"
         android:padding="20dp"
@@ -64,20 +62,20 @@
             android:id="@+id/textViewCharacterName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
             android:text="Ім'я"
             android:textColor="#FFBB00"
             android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp" />
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/textViewStoryText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.2"
             android:text="Тут буде текст новели..."
             android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:lineSpacingMultiplier="1.2" />
+            android:textSize="18sp" />
 
         <LinearLayout
             android:id="@+id/choicesContainer"
@@ -88,15 +86,118 @@
 
     </LinearLayout>
 
+    <!--
+        Невидима область натискання для гортання діалогу.
+        Займає весь простір над текстовим блоком.
+    -->
+    <View
+        android:id="@+id/viewTapTarget"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/textContainer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Індикатор поточного стату — показується над текстовим блоком справа -->
+    <TextView
+        android:id="@+id/textViewStatHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:background="#CC1A1A2E"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textColor="#FFD700"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/textContainer"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Спливаюче сповіщення про бонуси вибору — зверху по центру -->
+    <TextView
+        android:id="@+id/textViewChoiceResult"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:background="#CC2A2A4A"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:textColor="#FFD700"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Кнопки керування у верхньому лівому куті -->
     <Button
         android:id="@+id/buttonExitToMenu"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="← Меню"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentLeft="true"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        tools:ignore="MissingConstraints,RtlHardcoded" />
+        android:text="← Меню"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/buttonResetInGame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="16dp"
+        android:text="↺"
+        android:textSize="18sp"
+        app:layout_constraintStart_toEndOf="@+id/buttonExitToMenu"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Кнопка відкриття логу — знизу зліва, поверх текстового блоку -->
+    <Button
+        android:id="@+id/buttonOpenLog"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp"
+        android:text="📜"
+        android:textSize="20sp"
+        app:layout_constraintBottom_toTopOf="@+id/textContainer"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!--
+        Напівпрозорий оверлей логу діалогу.
+        Накладається поверх усього екрана, за замовчуванням прихований.
+        Натискання будь-де закриває лог.
+    -->
+    <FrameLayout
+        android:id="@+id/dialogLogOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#CC000000"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/dialogLogScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/textViewDialogLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.4"
+                android:textColor="#EEEEEE"
+                android:textSize="15sp" />
+
+        </androidx.core.widget.NestedScrollView>
+
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

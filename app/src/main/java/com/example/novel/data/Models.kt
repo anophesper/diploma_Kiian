@@ -101,3 +101,12 @@ data class StoryContent(
     val storySettings: StorySettings,
     val seasons: List<Season>
 )
+
+/**
+ * Один запис у логу діалогу поточної серії.
+ * Містить або репліку персонажа, або зроблений гравцем вибір.
+ */
+sealed class DialogLogEntry {
+    data class Line(val characterName: String, val text: String) : DialogLogEntry()
+    data class PlayerChoice(val text: String) : DialogLogEntry()
+}
