@@ -1,252 +1,455 @@
 {
   "storySettings": {
     "passingScores": {
-      "nature": 2,
-      "scout": 2,
-      "companion_alex": 2
+      "nature": 4,
+      "scout": 4,
+      "companion_alex": 3,
+      "companion_elena": 3
     },
     "hasBalanceEnding": true,
     "characters": [
       { "id": "mc_luna", "name": "Луна", "type": "MC", "imageName": "spr_luna_hero" },
       { "id": "companion_alex", "name": "Алекс", "type": "COMPANION", "imageName": "spr_alex_companion" },
-      { "id": "npc_guard", "name": "Вартовий міста", "type": "NPC", "imageName": "spr_guard_npc" }
+      { "id": "companion_elena", "name": "Олена", "type": "COMPANION", "imageName": "spr_elena_companion" },
+      { "id": "npc_guard", "name": "Вартовий міста", "type": "NPC", "imageName": "spr_guard_npc" },
+      { "id": "npc_hermit", "name": "Старий відшельник", "type": "NPC", "imageName": "spr_hermit_npc" }
     ]
   },
-  "scenes": [
+  "seasons": [
     {
-      "id": "scene_start",
-      "backgroundImageName": "bg_forest_start",
-      "dialogue": [
-        { "characterId": null, "text": "Ви прокидаєтесь у гущавині лісу. Куди попрямувати?" }
-      ],
-      "choices": [
+      "id": "season_1",
+      "title": "Сезон 1: Пробудження Сили",
+      "episodes": [
         {
-          "text": "Піти до хатинки, що видніється (0 статів)",
-          "nextSceneId": "scene_cabin_path"
+          "id": "ep_1",
+          "title": "Серія 1: Загублені в хащах",
+          "scenes": [
+            {
+              "id": "s1_ep1_scene_start",
+              "backgroundImageName": "bg_forest_start",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Холодна роса змушує вас розплющити очі. Навколо лише дерева-велетні." },
+                { "characterId": "mc_luna", "characterName": "Луна", "text": "Де я?.. Пам'ятаю тільки спалах світла в академії." },
+                { "characterId": null, "characterName": "Автор", "text": "Ліс шепоче, ви чуєте дивні звуки з двох сторін." }
+              ],
+              "choices": [
+                {
+                  "text": "Прислухатися до птахів та моху (Природа +1)",
+                  "nextSceneId": "s1_ep1_scene_cabin",
+                  "statChanges": { "nature": 1 }
+                },
+                {
+                  "text": "Шукати зламані гілки та сліди (Скаут +1)",
+                  "nextSceneId": "s1_ep1_scene_river",
+                  "statChanges": { "scout": 1 }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep1_scene_cabin",
+              "backgroundImageName": "bg_forest_cabin",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Стежка виводить вас до старої дерев'яної хатини. На ганку стоїть юнак." },
+                { "characterId": "companion_alex", "characterName": "Алекс", "text": "Ого, нове обличчя! Я Алекс, місцевий лісник. Ти виглядаєш розгубленою." },
+                { "characterId": "mc_luna", "characterName": "Луна", "text": "Мені потрібна допомога, я не тутешня." }
+              ],
+              "choices": [
+                {
+                  "text": "Допомогти йому сортувати цілющі трави (Природа +1, Дружба з Алексом +1)",
+                  "nextSceneId": "s1_ep1_scene_alex_join",
+                  "statChanges": { "nature": 1 },
+                  "relationshipChanges": { "companion_alex": 1 }
+                },
+                {
+                  "text": "Полагодити його зламаний капкан (Скаут +1, Дружба з Алексом +1)",
+                  "nextSceneId": "s1_ep1_scene_alex_join",
+                  "statChanges": { "scout": 1 },
+                  "relationshipChanges": { "companion_alex": 1 }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep1_scene_river",
+              "backgroundImageName": "bg_forest_river",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Шум стрімкої річки глушить інші звуки. На березі сидить той самий юнак із вудкою." },
+                { "characterId": "companion_alex", "characterName": "Алекс", "text": "Хей! Обережно, тут слизьке каміння. Мене звати Алекс." }
+              ],
+              "choices": [
+                {
+                  "text": "Визначити безпечний брод за кольором води (Природа +1, Дружба з Алексом +1)",
+                  "nextSceneId": "s1_ep1_scene_alex_join",
+                  "statChanges": { "nature": 1 },
+                  "relationshipChanges": { "companion_alex": 1 }
+                },
+                {
+                  "text": "Зв'язати міцний вузол для страховки канатом (Скаут +1, Дружба з Алексом +1)",
+                  "nextSceneId": "s1_ep1_scene_alex_join",
+                  "statChanges": { "scout": 1 },
+                  "relationshipChanges": { "companion_alex": 1 }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep1_scene_alex_join",
+              "backgroundImageName": "bg_forest_edge",
+              "dialogue": [
+                { "characterId": "companion_alex", "characterName": "Алекс", "text": "Ти кмітлива дівчина. Разом ми швидко дійдемо до околиць лісу. Рушаймо!" },
+                { "characterId": null, "characterName": "Автор", "text": "Перший день подорожі добігає кінця під заграву вечірнього сонця. Ви засинаєте під відкритим небом..." }
+              ],
+              "choices": []
+            }
+          ]
         },
         {
-          "text": "Піти на звук води річки (0 статів)",
-          "nextSceneId": "scene_river_path"
+          "id": "ep_2",
+          "title": "Серія 2: Таємниці туманного болота",
+          "scenes": [
+            {
+              "id": "s1_ep2_scene_start",
+              "backgroundImageName": "bg_swamp",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Друга серія починається біля підніжжя гнилих боліт. Туман застилає очі." },
+                { "characterId": "companion_alex", "characterName": "Алекс", "text": "Тут легко потонути, Луно. Будь уважна до кожного кроку." }
+              ],
+              "choices": [
+                {
+                  "text": "Шукати безпечні купини за допомогою палиці (Скаут +1)",
+                  "nextSceneId": "s1_ep2_scene_mid_check",
+                  "statChanges": { "scout": 1 }
+                },
+                {
+                  "text": "Орієнтуватися за свіченням болотних вогників (Природа +1)",
+                  "nextSceneId": "s1_ep2_scene_mid_check",
+                  "statChanges": { "nature": 1 }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_mid_check",
+              "backgroundImageName": "bg_swamp_deep",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Попереду роздоріжжя. Час перевірити, які навички ви встигли розвинути." }
+              ],
+              "choices": [
+                {
+                  "text": "Ризикнути та зробити фінальний вибір серії",
+                  "nextSceneId": "DYNAMIC_CHECK",
+                  "conditionalRoutes": {
+                    "defaultSceneId": "s1_ep2_scene_standard",
+                    "balanceSceneId": "s1_ep2_scene_balance",
+                    "prefix": "s1_ep2_scene_"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_scout",
+              "backgroundImageName": "bg_swamp_ruins",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "[Прихована сцена Скаута] Завдяки вмінням орієнтуватися, ви знаходите суху стежку та стару сумку." }
+              ],
+              "choices": [
+                {
+                  "text": "Взяти ніж мандрівника (Отримати Предмет: Ніж)",
+                  "nextSceneId": "s1_ep2_scene_end",
+                  "awardItem": "Ніж"
+                },
+                {
+                  "text": "Залишити сумку недоторканою",
+                  "nextSceneId": "s1_ep2_scene_end"
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_nature",
+              "backgroundImageName": "bg_swamp_oasis",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "[Прихована сцена Природи] Рослини розступаються перед вами, відкриваючи рідкісну квітку." }
+              ],
+              "choices": [
+                {
+                  "text": "Зірвати Еліксир Життя (Отримати Предмет: Еліксир)",
+                  "nextSceneId": "s1_ep2_scene_end",
+                  "awardItem": "Еліксир"
+                },
+                {
+                  "text": "Просто помилуватися красою квітки",
+                  "nextSceneId": "s1_ep2_scene_end"
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_balance",
+              "backgroundImageName": "bg_swamp_balance",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "[Сцена Балансу 1 Сезону] Ідеальна рівновага розуму та інтуїції розвіює весь туман навколо вас." }
+              ],
+              "choices": [
+                {
+                  "text": "Забрати Рідкісний Тотем (Отримати Предмет: Тотем Балансу)",
+                  "nextSceneId": "s1_ep2_scene_end",
+                  "awardItem": "Тотем Балансу"
+                },
+                {
+                  "text": "Йти далі з порожніми руками",
+                  "nextSceneId": "s1_ep2_scene_end"
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_standard",
+              "backgroundImageName": "bg_swamp_dark",
+              "dialogue": [
+                { "characterId": "companion_alex", "characterName": "Алекс", "text": "Нам було важко, Луно, але ми вижили на цих болотах." }
+              ],
+              "choices": [
+                {
+                  "text": "Йти далі",
+                  "nextSceneId": "s1_ep2_scene_end"
+                }
+              ]
+            },
+            {
+              "id": "s1_ep2_scene_end",
+              "backgroundImageName": "bg_swamp_exit",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Болота позаду. На горизонті з'являються величні вежі міста, туман нарешті розсіявся..." }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep_3",
+          "title": "Серія 3: Брама до нового світу",
+          "scenes": [
+            {
+              "id": "s1_ep3_scene_start",
+              "backgroundImageName": "bg_city_gate",
+              "dialogue": [
+                { "characterId": "npc_guard", "characterName": "Вартовий міста", "text": "Стій! Хто такі? Вхід лише за спеціальними перепустками або для союзників корони!" },
+                { "characterId": "mc_luna", "characterName": "Luna", "text": "Я маю потрапити всередину, моє життя в небезпеці." }
+              ],
+              "choices": [
+                {
+                  "text": "Зрізати замок на бічній брамі (Потрібен: Ніж)",
+                  "nextSceneId": "s1_ep3_scene_success_enter",
+                  "requiredItem": "Ніж"
+                },
+                {
+                  "text": "Вилікувати хворобу вартового (Потрібен: Еліксир)",
+                  "nextSceneId": "s1_ep3_scene_success_enter",
+                  "requiredItem": "Еліксир"
+                },
+                {
+                  "text": "Показати знак рівноваги (Потрібен: Тотем Балансу)",
+                  "nextSceneId": "s1_ep3_scene_success_enter",
+                  "requiredItem": "Тотем Балансу"
+                },
+                {
+                  "text": "Спробувати домовитися без предметів (Штраф: Скаут -1, Природа -1)",
+                  "nextSceneId": "s1_ep3_scene_fail_enter",
+                  "statChanges": { "scout": -1, "nature": -1 }
+                }
+              ]
+            },
+            {
+              "id": "s1_ep3_scene_success_enter",
+              "backgroundImageName": "bg_city_inside",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Ви успішно пройшли охорону та опинилися на вулицях величного міста! Перший сезон завершено успіхом. Ви занурюєтеся в міську метушню..." }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s1_ep3_scene_fail_enter",
+              "backgroundImageName": "bg_city_dungeon",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Вартові виявилися невблаганними. Вас кидають у підземелля, але за допомогою старого лазу ви бачите вихід у невідомість..." }
+              ],
+              "choices": []
+            }
+          ]
         }
       ]
     },
     {
-      "id": "scene_cabin_path",
-      "backgroundImageName": "bg_forest_cabin",
-      "dialogue": [
-        { "characterId": null, "text": "Біля хатинки вы помічаєте хлопця, який збирає сухі гілки." },
-        { "characterId": "companion_alex", "text": "Ой! Ти хто така? Нечасто зустрінеш тут людей. Я Алекс. Шукаєш щось?" },
-        { "characterId": "mc_luna", "text": "Я... я просто заблукала. Що це за місце?" }
-      ],
-      "choices": [
+      "id": "season_2",
+      "title": "Сезон 2: Тіні Минулого",
+      "episodes": [
         {
-          "text": "Попросити ніж та допомогти йому (Скаут +1, Дружба з Алексом +1)",
-          "nextSceneId": "scene_exit_forest",
-          "statChanges": { "scout": 1 },
-          "relationshipChanges": { "companion_alex": 1 }
+          "id": "ep_1",
+          "title": "Серія 1: Нові союзники",
+          "scenes": [
+            {
+              "id": "s2_ep1_scene_start",
+              "backgroundImageName": "bg_tavern",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Сезон 2 зустрічає вас шумом міської таверни. Тут ви знайомитесь із войовницею Оленою." },
+                { "characterId": "companion_elena", "characterName": "Олена", "text": "Бачу по очах, ти шукаєш відповіді. Королівська варта шукає магів твого типу." }
+              ],
+              "choices": [
+                {
+                  "text": "Вивчити карту міських патрулів (Скаут +2, Дружба з Оленою +1)",
+                  "nextSceneId": "s2_ep1_scene_choice_done",
+                  "statChanges": { "scout": 2 },
+                  "relationshipChanges": { "companion_elena": 1 }
+                },
+                {
+                  "text": "Дослідити магічні властивості елю та отрут (Природа +2, Дружба з Оленою +1)",
+                  "nextSceneId": "s2_ep1_scene_choice_done",
+                  "statChanges": { "nature": 2 },
+                  "relationshipChanges": { "companion_elena": 1 }
+                }
+              ]
+            },
+            {
+              "id": "s2_ep1_scene_choice_done",
+              "backgroundImageName": "bg_tavern_night",
+              "dialogue": [
+                { "characterId": "companion_elena", "characterName": "Олена", "text": "Гарний вибір. Вночі ми потайки вирушаємо до занедбаної старої вежі на околиці..." }
+              ],
+              "choices": []
+            }
+          ]
         },
         {
-          "text": "Взяти лікувальні трави і пригостити його відваром (Природа +1, Дружба з Алексом +1)",
-          "nextSceneId": "scene_exit_forest",
-          "statChanges": { "nature": 1 },
-          "relationshipChanges": { "companion_alex": 1 }
+          "id": "ep_2",
+          "title": "Серія 2: Занедбана вежа",
+          "scenes": [
+            {
+              "id": "s2_ep2_scene_start",
+              "backgroundImageName": "bg_ancient_tower",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Вежа дихає давньою магією. На стіні ви бачите складний механізм та старе магічне коріння." }
+              ],
+              "choices": [
+                {
+                  "text": "Зламати складний шифр замка замкової вежі (Вимагає: Скаут 4)",
+                  "nextSceneId": "s2_ep2_scene_loot",
+                  "requiredStatName": "scout",
+                  "requiredStatValue": 4,
+                  "awardItem": "Ключ від Скарбниці"
+                },
+                {
+                  "text": "Змусити коріння розплестися за допомогою заклинання (Вимагає: Природа 4)",
+                  "nextSceneId": "s2_ep2_scene_loot",
+                  "requiredStatName": "nature",
+                  "requiredStatValue": 4,
+                  "awardItem": "Магічна сфера"
+                },
+                {
+                  "text": "Проігнорувати механізм (Нейтрально)",
+                  "nextSceneId": "s2_ep2_scene_no_loot"
+                }
+              ]
+            },
+            {
+              "id": "s2_ep2_scene_loot",
+              "backgroundImageName": "bg_tower_inner",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Ви отримали цінний артефакт вежі! Тепер ви повністю готові зустріти небезпеку віч-на-віч..." }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2_ep2_scene_no_loot",
+              "backgroundImageName": "bg_tower_inner",
+              "dialogue": [
+                { "characterId": "companion_elena", "characterName": "Олена", "text": "Шкода, що ми нічого не знайшли, але час піджимає. Тікаємо звідси, вороги наближаються!" }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep_3",
+          "title": "Серія 3: Остання Битва за Волю",
+          "scenes": [
+            {
+              "id": "s2_ep3_scene_start",
+              "backgroundImageName": "bg_final_arena",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Фінальна битва! Тіні наздогнали вас. Настав час зробити вирішальний вибір усього вашого проходження." }
+              ],
+              "choices": [
+                {
+                  "text": "Використати тактичні знання місцевості та Ключ (Скаут-перевірка)",
+                  "nextSceneId": "DYNAMIC_CHECK",
+                  "conditionalRoutes": {
+                    "defaultSceneId": "s2_ep3_scene_bad_end",
+                    "balanceSceneId": "s2_ep3_scene_balance_end",
+                    "prefix": "s2_ep3_scene_win_"
+                  }
+                },
+                {
+                  "text": "Використати всю магію природи та Сферу (Природа-перевірка)",
+                  "nextSceneId": "DYNAMIC_CHECK",
+                  "conditionalRoutes": {
+                    "defaultSceneId": "s2_ep3_scene_bad_end",
+                    "balanceSceneId": "s2_ep3_scene_balance_end",
+                    "prefix": "s2_ep3_scene_win_"
+                  }
+                },
+                {
+                  "text": "Покликати на допомогу Олену (Перевірка стосунків)",
+                  "nextSceneId": "DYNAMIC_CHECK",
+                  "conditionalRoutes": {
+                    "defaultSceneId": "s2_ep3_scene_bad_end",
+                    "balanceSceneId": "s2_ep3_scene_balance_end",
+                    "prefix": "s2_ep3_scene_win_",
+                    "checkOnly": "companion_elena"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2_ep3_scene_win_scout",
+              "backgroundImageName": "bg_end_scout",
+              "dialogue": [
+                { "characterId": "mc_luna", "characterName": "Луна", "text": "Мій холодний розрахунок і знання карт дозволили перехитрити ворогів! Я вільна!" },
+                { "characterId": null, "characterName": "Автор", "text": "ФІНАЛ СКАУТА. Ви стали головним тактиком королівства." }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2_ep3_scene_win_nature",
+              "backgroundImageName": "bg_end_nature",
+              "dialogue": [
+                { "characterId": "mc_luna", "characterName": "Луна", "text": "Сили самої природи піднялися на мій захист! Світ очищено!" },
+                { "characterId": null, "characterName": "Автор", "text": "ФІНАЛ ПРИРОДИ. Ви злилися з магічним лісом і стали його хранителькою." }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2_ep3_scene_win_companion_elena",
+              "backgroundImageName": "bg_end_elena",
+              "dialogue": [
+                { "characterId": "companion_elena", "characterName": "Олена", "text": "Я нікому не дозволю образити свою найкращу подругу! Нападайте!" },
+                { "characterId": null, "characterName": "Автор", "text": "ФІНАЛ ДРУЖБИ З ОЛЕНОЮ. Разом із вірною гвардією Олени ви скинули тиранію." }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2_ep3_scene_balance_end",
+              "backgroundImageName": "bg_end_balance",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "ВЕЛИКИЙ ФІНАЛ ГАРМОНІЇ ТА БАЛАНСУ! Ви змогли ідеально збалансувати Скаута та Природу (по 4 бали). Світ досяг вічної рівноваги!" }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2_ep3_scene_bad_end",
+              "backgroundImageName": "bg_end_bad",
+              "dialogue": [
+                { "characterId": null, "characterName": "Автор", "text": "Вам не вистачило статів або предметів. Тіні перемогли, Луну схоплено. Спробуйте пройти гру знову, використовуючи Перезапуск!" }
+              ],
+              "choices": []
+            }
+          ]
         }
       ]
-    },
-    {
-      "id": "scene_river_path",
-      "backgroundImageName": "bg_forest_river",
-      "dialogue": [
-        { "characterId": null, "text": "Біля води на великому камені сидить юнак і дивиться на течію." },
-        { "characterId": "companion_alex", "text": "Привіт! Течія сьогодні дуже небезпечна. Будь обережною. Мене звуть Алекс." },
-        { "characterId": "mc_luna", "text": "Привіт, Алексе. Мені потрібно перебратися на тот бік." }
-      ],
-      "choices": [
-        {
-          "text": "Запропонувати разом зв'язати пліт (Скаут +1, Дружба з Алексом +1)",
-          "nextSceneId": "scene_exit_forest",
-          "statChanges": { "scout": 1 },
-          "relationshipChanges": { "companion_alex": 1 }
-        },
-        {
-          "text": "Довіритись його пораді щодо мілководдя (Природа +1, Дружба з Алексом +1)",
-          "nextSceneId": "scene_exit_forest",
-          "statChanges": { "nature": 1 },
-          "relationshipChanges": { "companion_alex": 1 }
-        }
-      ]
-    },
-    {
-      "id": "scene_exit_forest",
-      "backgroundImageName": "bg_forest_edge",
-      "dialogue": [
-        { "characterId": "companion_alex", "text": "Ура, ми вибралися на відкрите поле! Що думаєш робити далі?" }
-      ],
-      "choices": [
-        {
-          "text": "Запропонувати Алексу розбити професійний табір (Скаут +1, Дружба з Алексом +1)",
-          "nextSceneId": "DYNAMIC_CHECK",
-          "statChanges": { "scout": 1 },
-          "relationshipChanges": { "companion_alex": 1 },
-          "conditionalRoutes": {
-            "defaultSceneId": "scene_forest_standard_3",
-            "balanceSceneId": "scene_hidden_balance_mid",
-            "prefix": "scene_hidden_mid_"
-          }
-        },
-        {
-          "text": "Запропонувати разом дивитися на зірки (Природа +1, Дружба з Алексом +1)",
-          "nextSceneId": "DYNAMIC_CHECK",
-          "statChanges": { "nature": 1 },
-          "relationshipChanges": { "companion_alex": 1 },
-          "conditionalRoutes": {
-            "defaultSceneId": "scene_forest_standard_3",
-            "balanceSceneId": "scene_hidden_balance_mid",
-            "prefix": "scene_hidden_mid_"
-          }
-        }
-      ]
-    },
-    {
-      "id": "scene_hidden_mid_scout",
-      "backgroundImageName": "bg_forest_hidden",
-      "dialogue": [
-        { "characterId": "companion_alex", "text": "Дивись, Луно! На моїй карті тут позначено сховок мандрівників. Ми знайшли припаси!" }
-      ],
-      "choices": [
-        { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
-      ]
-    },
-    {
-      "id": "scene_hidden_mid_nature",
-      "backgroundImageName": "bg_forest_hidden",
-      "dialogue": [
-        { "characterId": "companion_alex", "text": "Нічого собі... До тебе підійшов справжній лісовий олень! Ти якась лісова мавка?" }
-      ],
-      "choices": [
-        { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
-      ]
-    },
-    {
-      "id": "scene_hidden_balance_mid",
-      "backgroundImageName": "bg_forest_hidden",
-      "dialogue": [
-        { "characterId": null, "text": "[Прихована сцена Балансу] Ви разом з Алексом відчуваєте неймовірну гармонію ночі." }
-      ],
-      "choices": [
-        { "text": "Продовжити подорож", "nextSceneId": "scene_forest_standard_3" }
-      ]
-    },
-    {
-      "id": "scene_forest_standard_3",
-      "backgroundImageName": "bg_forest_road",
-      "dialogue": [
-        { "characterId": "companion_alex", "text": "Ось і дорога до королівського міста. Мені час повертатися до лісу. Бережи себе!" },
-        { "characterId": "mc_luna", "text": "Дякую за допомогу, Алексе! Бувай!" },
-        { "characterId": null, "text": "Ви підходите до торговця на роздоріжжі." }
-      ],
-      "choices": [
-        {
-          "text": "Придбати стару карту місцевості (Вимагає Скаут 2)",
-          "nextSceneId": "scene_gate_interaction",
-          "requiredStatName": "scout",
-          "requiredStatValue": 2,
-          "awardItem": "Стара карта"
-        },
-        {
-          "text": "Отримати таємничий Амулет лісу (Вимагає Природа 2)",
-          "nextSceneId": "scene_gate_interaction",
-          "requiredStatName": "nature",
-          "requiredStatValue": 2,
-          "awardItem": "Амулет лісу"
-        },
-        {
-          "text": "Промандрувати повз без додаткових речей (Нейтрально)",
-          "nextSceneId": "scene_gate_interaction"
-        }
-      ]
-    },
-    {
-      "id": "scene_gate_interaction",
-      "backgroundImageName": "bg_forest_road",
-      "dialogue": [
-        { "characterId": "npc_guard", "text": "Стій, хто йде! Місто зачинено на карантин. Показуй документи або забирайся геть!" }
-      ],
-      "choices": [
-        {
-          "text": "Показати приховану стежку на карті (Потрібна Стара карта. Дає Скаут +1)",
-          "nextSceneId": "DYNAMIC_CHECK",
-          "statChanges": { "scout": 1 },
-          "requiredItem": "Стара карта",
-          "conditionalRoutes": {
-            "defaultSceneId": "scene_end_default",
-            "balanceSceneId": "scene_end_balance",
-            "prefix": "scene_end_"
-          }
-        },
-        {
-          "text": "Зачарувати варту магією амулета (Потрібен Амулет лісу. Дає Природа +1)",
-          "nextSceneId": "DYNAMIC_CHECK",
-          "statChanges": { "nature": 1 },
-          "requiredItem": "Амулет лісу",
-          "conditionalRoutes": {
-            "defaultSceneId": "scene_end_default",
-            "balanceSceneId": "scene_end_balance",
-            "prefix": "scene_end_"
-          }
-        },
-        {
-          "text": "Спробувати домовитися (Перевірка стосунків з Алексом)",
-          "nextSceneId": "DYNAMIC_CHECK",
-          "conditionalRoutes": {
-            "defaultSceneId": "scene_end_default",
-            "balanceSceneId": "scene_end_balance",
-            "prefix": "scene_end_",
-            "checkOnly": "companion_alex"
-          }
-        }
-      ]
-    },
-    {
-      "id": "scene_end_scout",
-      "backgroundImageName": "bg_forest_win_scout",
-      "dialogue": [
-        { "characterId": "mc_luna", "text": "Мої картка та знання допомогли мені пройти. Я в безпеці." }
-      ],
-      "choices": []
-    },
-    {
-      "id": "scene_end_nature",
-      "backgroundImageName": "bg_forest_win_nature",
-      "dialogue": [
-        { "characterId": "mc_luna", "text": "Магія лісу відвела очі варті. Я пройшла крізь стіни." }
-      ],
-      "choices": []
-    },
-    {
-      "id": "scene_end_companion_alex",
-      "backgroundImageName": "bg_forest_win_alex",
-      "dialogue": [
-        { "characterId": "companion_alex", "text": "Стійте! Це моя подруга! Пропустіть її, я ручаюся за неї перед капітаном!" },
-        { "characterId": null, "text": "ФІНАЛ ДРУЖБИ! Завдяки високим стосункам (2+ бали), Алекс прибіг до брами і врятував вас від арешту. Разом ви починаєте нове життя в місті!" }
-      ],
-      "choices": []
-    },
-    {
-      "id": "scene_end_balance",
-      "backgroundImageName": "bg_forest_win_balance",
-      "dialogue": [
-        { "characterId": null, "text": "Фінал Гармонії! Повний баланс усіх ваших рішень." }
-      ],
-      "choices": []
-    },
-    {
-      "id": "scene_end_default",
-      "backgroundImageName": "bg_forest_lose",
-      "dialogue": [
-        { "characterId": "npc_guard", "text": "Іди геть, бродяжко! Нам не потрібні зайві роти." }
-      ],
-      "choices": []
     }
   ]
 }

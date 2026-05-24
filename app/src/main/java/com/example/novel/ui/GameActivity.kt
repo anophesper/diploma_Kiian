@@ -30,7 +30,6 @@ import com.example.novel.save.SaveManager
  * - перемикання між сюжетними сценами
  */
 class GameActivity : AppCompatActivity() {
-
     /** Фонове зображення сцени */
     private lateinit var backgroundImageView: ImageView
     /** Спрайт персонажа зліва */
@@ -55,6 +54,10 @@ class GameActivity : AppCompatActivity() {
     private lateinit var currentStoryId: String
     /** Повний вміст поточної історії */
     private lateinit var storyContent: StoryContent
+    /** Поточний сезон */
+    private var currentSeasonId: String = ""
+    /** Поточна серія */
+    private var currentEpisodeId: String = ""
     /** Поточна сцена */
     private var currentScene: Scene? = null
     /** Індекс поточної репліки */
@@ -124,9 +127,22 @@ class GameActivity : AppCompatActivity() {
         val saveData = saveManager.loadGame(storyId)
 
         if (saveData != null) {
+            currentSeasonId = saveData.currentSeasonId
+            currentEpisodeId = saveData.currentEpisodeId
             restoreSavedProgress(saveData)
         } else {
-            displayScene(storyContent.scenes.first())
+            val firstSeason = storyContent.seasons.firstOrNull()
+            val firstEpisode = firstSeason?.episodes?.firstOrNull()
+            val firstScene = firstEpisode?.scenes?.firstOrNull()
+
+            if (firstSeason != null && firstEpisode != null && firstScene != null) {
+                currentSeasonId = firstSeason.id
+                currentEpisodeId = firstEpisode.id
+                displayScene(firstScene)
+            } else {
+                Toast.makeText(this, "Помилка структури історії", Toast.LENGTH_SHORT).show()
+                finish()
+            }
         }
     }
 
@@ -179,9 +195,58 @@ class GameActivity : AppCompatActivity() {
             }
 
         } else if (scene.choices.isEmpty()) {
-            /** Якщо сцена завершилась і виборів немає, показуємо кнопку повернення */
-            showChoices(scene)
+            handleEpisodeEnd()
         }
+    }
+
+    private fun handleEpisodeEnd() {
+        val currentSeason = storyContent.seasons.find { it.id == currentSeasonId } ?: return
+        val currentEpisodeIndex = currentSeason.episodes.indexOfFirst { it.id == currentEpisodeId }
+
+        if (currentEpisodeIndex != -1 && currentEpisodeIndex < currentSeason.episodes.lastIndex) {
+            val nextEpisode = currentSeason.episodes[currentEpisodeIndex + 1]
+            val firstSceneOfNextEpisode = nextEpisode.scenes.firstOrNull()
+
+            if (firstSceneOfNextEpisode != null) {
+                currentEpisodeId = nextEpisode.id
+                saveProgress(firstSceneOfNextEpisode.id)
+
+                Toast.makeText(this, "Серію завершено! Прогрес збережено.", Toast.LENGTH_SHORT)
+                    .show()
+                finish()
+                return
+            }
+        }
+
+        val currentSeasonIndex = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
+        if (currentSeasonIndex != -1 && currentSeasonIndex < storyContent.seasons.lastIndex) {
+            val nextSeason = storyContent.seasons[currentSeasonIndex + 1]
+            val firstEpisodeOfNextSeason = nextSeason.episodes.firstOrNull()
+            val firstSceneOfNextSeason = firstEpisodeOfNextSeason?.scenes?.firstOrNull()
+
+            if (firstSceneOfNextSeason != null && firstEpisodeOfNextSeason != null) {
+                currentSeasonId = nextSeason.id
+                currentEpisodeId = firstEpisodeOfNextSeason.id
+                saveProgress(firstSceneOfNextSeason.id)
+
+                Toast.makeText(this, "Сезон завершено! Перехід до нового сезону.", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+        }
+
+        val finalSave = SaveData(
+            currentSeasonId = "FINISHED",
+            currentEpisodeId = "FINISHED",
+            currentSceneId = "FINISHED",
+            stats = session.getAllStats(),
+            items = session.getAllItems(),
+            relationships = session.getAllRelationships()
+        )
+
+        saveManager.saveGame(currentStoryId, finalSave)
+        Toast.makeText(this, "Вітаємо! Ви повністю пройшли історію!", Toast.LENGTH_LONG).show()
+        finish()
     }
 
     /**
@@ -262,7 +327,6 @@ class GameActivity : AppCompatActivity() {
         choicesContainer.removeAllViews()
 
         if (scene.choices.isEmpty()) {
-            showReturnButton()
             return
         }
 
@@ -362,23 +426,14 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Відображає кнопку повернення до бібліотеки.
-     */
-    @SuppressLint("SetTextI18n")
-    private fun showReturnButton() {
-        val backButton = Button(this).apply {
-            text = "Повернутися до бібліотеки"
-            setOnClickListener { finish() }
-        }
-
-        choicesContainer.addView(backButton)
-    }
-
-    /**
      * Переходить до сцени за її ID.
      */
     private fun navigateToScene(sceneId: String) {
-        val nextScene = storyContent.scenes.find { it.id == sceneId }
+        val currentEpisode = storyContent.seasons
+            .find { it.id == currentSeasonId }
+            ?.episodes?.find { it.id == currentEpisodeId }
+
+        val nextScene = currentEpisode?.scenes?.find { it.id == sceneId }
 
         if (nextScene != null) {
             displayScene(nextScene)
@@ -397,14 +452,15 @@ class GameActivity : AppCompatActivity() {
             restoredRelationships = saveData.relationships
         )
 
-        val savedScene = storyContent.scenes.find {
-            it.id == saveData.currentSceneId
-        }
+        val savedScene = storyContent.seasons
+            .find { it.id == currentSeasonId }
+            ?.episodes?.find { it.id == currentEpisodeId }
+            ?.scenes?.find { it.id == saveData.currentSceneId }
 
         if (savedScene != null) {
             displayScene(savedScene)
         } else {
-            displayScene(storyContent.scenes.first())
+            navigateToScene(saveData.currentSceneId)
         }
     }
 
@@ -413,6 +469,8 @@ class GameActivity : AppCompatActivity() {
      */
     private fun saveProgress(sceneId: String) {
         val saveData = SaveData(
+            currentSeasonId = currentSeasonId,
+            currentEpisodeId = currentEpisodeId,
             currentSceneId = sceneId,
             stats = session.getAllStats(),
             items = session.getAllItems(),

@@ -5,15 +5,10 @@ package com.example.novel.save
  * Використовується для автозбереження прогресу.
  */
 data class SaveData(
-    /** ID поточної сцени */
+    val currentSeasonId: String,
+    val currentEpisodeId: String,
     val currentSceneId: String,
-
-    /** Поточні значення статів */
     val stats: Map<String, Int>,
-
-    /** Поточні предмети */
     val items: List<String>,
-
-    /** Поточні стосунки */
     val relationships: Map<String, Int>
 )

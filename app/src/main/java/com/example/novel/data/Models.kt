@@ -10,6 +10,18 @@ data class Story(
     val coverImageName: String
 )
 
+data class Season(
+    val id: String,
+    val title: String,
+    val episodes: List<Episode>
+)
+
+data class Episode(
+    val id: String,
+    val title: String,
+    val scenes: List<Scene>
+)
+
 /**
  * Кореневий контейнер для списку історій, що завантажується з головного файлу конфігурації
  */
@@ -87,5 +99,5 @@ data class StorySettings(
  */
 data class StoryContent(
     val storySettings: StorySettings,
-    val scenes: List<Scene>
+    val seasons: List<Season>
 )
