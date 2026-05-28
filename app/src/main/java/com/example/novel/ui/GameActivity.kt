@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.example.novel.R
 import com.example.novel.data.CharacterType
 import com.example.novel.data.Choice
@@ -36,10 +37,8 @@ import com.example.novel.save.SaveManager
 class GameActivity : AppCompatActivity() {
     /** Фонове зображення сцени */
     private lateinit var backgroundImageView: ImageView
-    /** Спрайт персонажа зліва */
-    private lateinit var leftCharacterImageView: ImageView
-    /** Спрайт персонажа справа */
-    private lateinit var rightCharacterImageView: ImageView
+    /** Спрайт персонажа */
+    private lateinit var characterImageView: ImageView
     /** Ім'я персонажа */
     private lateinit var characterNameTextView: TextView
     /** Текст діалогу */
@@ -99,8 +98,7 @@ class GameActivity : AppCompatActivity() {
      */
     private fun initializeViews() {
         backgroundImageView = findViewById(R.id.imageViewBackground)
-        leftCharacterImageView = findViewById(R.id.imageViewLeftCharacter)
-        rightCharacterImageView = findViewById(R.id.imageViewRightCharacter)
+        characterImageView = findViewById(R.id.imageViewCharacter)
         characterNameTextView = findViewById(R.id.textViewCharacterName)
         storyTextView = findViewById(R.id.textViewStoryText)
         choicesContainer = findViewById(R.id.choicesContainer)
@@ -265,28 +263,29 @@ class GameActivity : AppCompatActivity() {
     private fun showCharacter(character: StoryCharacter) {
         characterNameTextView.visibility = View.VISIBLE
         characterNameTextView.text = character.name
-        val spriteId = resources.getIdentifier(character.imageName, "drawable", packageName)
 
-        if (character.type == CharacterType.MC) {
-            rightCharacterImageView.visibility = View.VISIBLE
-            leftCharacterImageView.visibility = View.GONE
+        val spriteId = resources.getIdentifier(
+            character.imageName,
+            "drawable",
+            packageName
+        )
 
-            if (spriteId != 0) rightCharacterImageView.setImageResource(spriteId)
-
-        } else {
-            leftCharacterImageView.visibility = View.VISIBLE
-            rightCharacterImageView.visibility = View.GONE
-
-            if (spriteId != 0) leftCharacterImageView.setImageResource(spriteId)
+        if (spriteId != 0) {
+            characterImageView.setImageResource(spriteId)
         }
+
+        characterImageView.visibility = View.VISIBLE
+        val params = characterImageView.layoutParams as ConstraintLayout.LayoutParams
+        params.horizontalBias = if (character.type == CharacterType.MC) 1.0f else 0.0f
+
+        characterImageView.layoutParams = params
     }
 
     /**
      * Приховує всі спрайти персонажів.
      */
     private fun hideCharacters() {
-        leftCharacterImageView.visibility = View.GONE
-        rightCharacterImageView.visibility = View.GONE
+        characterImageView.visibility = View.GONE
     }
 
     /**
