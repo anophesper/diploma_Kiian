@@ -15,10 +15,8 @@ class PlayerSession {
 
     /** Повертає поточну кількість балів для конкретного стату */
     fun getStatScore(statName: String): Int = stats[statName] ?: 0
-
     /** Перевіряє, чи є предмет у фоновому інвентарі гравця */
     fun hasItem(itemName: String): Boolean = items.contains(itemName)
-
     /** Додає предмет до інвентарю гравця */
     fun addItem(itemName: String) { items.add(itemName) }
 
@@ -34,9 +32,6 @@ class PlayerSession {
             }
         }
     }
-
-    /** Повертає рівень стосунків із конкретним персонажем */
-    private fun getRelationshipScore(characterId: String): Int = relationships[characterId] ?: 0
 
     /** Нараховує або віднімає бали стосунків із компаньйонами */
     fun applyRelationshipChanges(changes: Map<String, Int>) {
@@ -104,25 +99,21 @@ class PlayerSession {
      * Повертає копію всіх статів гравця.
      */
     fun getAllStats(): Map<String, Int> { return stats.toMap() }
-
     /**
      * Повертає список усіх предметів гравця.
      */
     fun getAllItems(): List<String> { return items.toList() }
-
     /**
      * Повертає копію всіх стосунків.
      */
     fun getAllRelationships(): Map<String, Int> { return relationships.toMap() }
+    /** Повертає рівень стосунків із конкретним персонажем */
+    private fun getRelationshipScore(characterId: String): Int = relationships[characterId] ?: 0
 
     /**
      * Повністю відновлює стан сесії із save-файлу.
      */
-    fun restoreSession(
-        restoredStats: Map<String, Int>,
-        restoredItems: List<String>,
-        restoredRelationships: Map<String, Int>
-    ) {
+    fun restoreSession(restoredStats: Map<String, Int>, restoredItems: List<String>, restoredRelationships: Map<String, Int>) {
         stats.clear()
         stats.putAll(restoredStats)
 

@@ -10,6 +10,11 @@ data class Story(
     val coverImageName: String
 )
 
+/**
+ * Кореневий контейнер для списку історій, що завантажується з головного файлу конфігурації
+ */
+data class StoriesList(val stories: List<Story>)
+
 data class Season(
     val id: String,
     val title: String,
@@ -22,17 +27,15 @@ data class Episode(
     val scenes: List<Scene>
 )
 
-/**
- * Кореневий контейнер для списку історій, що завантажується з головного файлу конфігурації
- */
-data class StoriesList(val stories: List<Story>)
+data class Scene(
+    val id: String,
+    val backgroundImageName: String,
+    val dialogue: List<DialogueLine>,
+    val choices: List<Choice>
+)
 
 /** Типи персонажів у грі */
-enum class CharacterType {
-    MC,
-    COMPANION,
-    NPC
-}
+enum class CharacterType { MC, COMPANION, NPC }
 
 /** Опис персонажа для конкретної історії */
 data class StoryCharacter(
@@ -45,11 +48,22 @@ data class StoryCharacter(
 /**
  * Представляє один рядок тексту в діалозі гри
  */
-data class DialogueLine( val characterId: String?, val characterName: String?, val text: String)
+data class DialogueLine(
+    val characterId: String?,
+    val characterName: String?,
+    val text: String
+)
 
 /**
- * Контейнер для налаштувань розгалуження сюжету залежно від накопичених статів.
- * Використовується на кнопках з динамічною перевіркою
+ * Налаштування динамічного маршруту — використовується, коли наступна сцена
+ * визначається не фіксовано, а залежно від накопичених статів або стосунків.
+ *
+ * @param defaultSceneId  сцена за замовчуванням, якщо жодна умова не виконана
+ * @param balanceSceneId  спеціальна сцена для ситуації ідеального балансу між статами
+ * @param prefix          префікс, що додається до назви стату для формування ID сцени
+ *                        (наприклад, prefix="ending_" + "wisdom" → "ending_wisdom")
+ * @param checkOnly       якщо задано — перевіряється тільки стосунок з цим персонажем,
+ *                        загальні стати ігноруються
  */
 data class ConditionalRoute(
     val defaultSceneId: String,
@@ -59,8 +73,14 @@ data class ConditionalRoute(
 )
 
 /**
- * Представляє кнопку вибору всередині сцени з усіма її механіками:
- * зміна статів, перевірка умов та маніпуляції з предметами
+ * Варіант вибору гравця всередині сцени.
+ *
+ * Механіки:
+ * - statChanges / relationshipChanges — зміни після вибору (можуть бути від'ємними)
+ * - conditionalRoutes — якщо задано, наступна сцена обчислюється динамічно
+ * - requiredStatName / requiredStatValue — кнопка недоступна якщо умова не виконана
+ * - requiredItem — кнопка недоступна якщо предмет відсутній в інвентарі
+ * - awardItem — додає предмет до інвентарю після вибору
  */
 data class Choice(
     val text: String,
@@ -76,17 +96,9 @@ data class Choice(
 )
 
 /**
- * Модель сюжетної сцени, яка містить медіа-дані, чергу реплік та варіанти дій
- */
-data class Scene(
-    val id: String,
-    val backgroundImageName: String,
-    val dialogue: List<DialogueLine>,
-    val choices: List<Choice>
-)
-
-/**
- * Глобальні налаштування поточної історії, що задають прохідні пороги для фіналів та проміжних перевірок
+ * Глобальні пороги для динамічних маршрутів та фіналів.
+ *  * passingScores — мінімальний бал для кожного стату/компаньйона,
+ *  * щоб відповідна гілка вважалась досягнутою.
  */
 data class StorySettings(
     val passingScores: Map<String, Int>,

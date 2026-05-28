@@ -1,0 +1,1823 @@
+{
+  "storySettings": {
+    "passingScores": {
+      "техніка": 13,
+      "виживання": 13,
+      "companion_nova": 4,
+      "companion_ren": 4
+    },
+    "hasBalanceEnding": true,
+    "characters": [
+      {
+        "id": "mc_kira",
+        "name": "Кіра",
+        "type": "MC",
+        "imageName": "spr_kira"
+      },
+      {
+        "id": "companion_nova",
+        "name": "Нова",
+        "type": "COMPANION",
+        "imageName": "spr_nova"
+      },
+      {
+        "id": "companion_ren",
+        "name": "Рен",
+        "type": "COMPANION",
+        "imageName": "spr_ren"
+      },
+      {
+        "id": "npc_ai",
+        "name": "АРІЙ",
+        "type": "NPC",
+        "imageName": "spr_ai"
+      },
+      {
+        "id": "npc_captain",
+        "name": "Капітан",
+        "type": "NPC",
+        "imageName": "spr_captain"
+      }
+    ]
+  },
+  "seasons": [
+    {
+      "id": "season_1",
+      "title": "Сезон 1: Аварія",
+      "episodes": [
+        {
+          "id": "ep1",
+          "title": "Серія 1: Пробудження у темряві",
+          "scenes": [
+            {
+              "id": "s1e1_wake",
+              "backgroundImageName": "bg_cryo_chamber",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Кріокамера відкривається з тривожним скрипом. Пітьма. Тільки аварійне червоне освітлення. Кіра Данченко — бортінженер дослідницького корабля «Аврора» — видихає пар і намагається зрозуміти, де вона і що сталося."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "АРІЙ? Статус корабля. — Тиша. — АРІЙ!"
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Бортовий ШІ не відповідає. З коридору чути шипіння — декомпресія десь у боковому відсіку. Корабель у темряві. Корабель пошкоджений."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Добре. Добре. Думаємо. Спочатку — дихання. Скафандр. Потім решта."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Перевірити панель живлення кріосекції",
+                  "nextSceneId": "s1e1_power_check",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Оцінити звуки і запахи — де небезпека",
+                  "nextSceneId": "s1e1_sense_check",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_power_check",
+              "backgroundImageName": "bg_cryo_chamber",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Панель живлення показує: головний реактор відключений, резервні батареї на 34%. Із восьми кріокамер — шість відкрились штатно. Одна не відкрилась взагалі. Одна не відображається в системі."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Шестеро прокинулись. Двоє — невідомо. — Вона запам'ятовує номери камер. — Треба знайти людей перед тим, як батареї сядуть нижче двадцяти відсотків."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Перевірити замкнену камеру вручну",
+                  "nextSceneId": "s1e1_locked_pod",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Йти шукати решту екіпажу",
+                  "nextSceneId": "s1e1_find_crew"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_sense_check",
+              "backgroundImageName": "bg_cryo_chamber",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Шипіння — не поруч, далі на схід по корабельній карті. Запах озону — статичний розряд десь поруч, можливо коротке замикання. Вібрація підлоги рівна — корабель не обертається хаотично, є стабілізація."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Декомпресія в боковому відсіку. Замикання близько. Стабілізатори тримають. Значить — кілька годин є. Треба знайти людей."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Йти знаходити екіпаж",
+                  "nextSceneId": "s1e1_find_crew"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_locked_pod",
+              "backgroundImageName": "bg_cryo_chamber",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Замкнена камера — ручний розблокувач заклинив. Кіра знаходить мультиінструмент на стіні і майструє..."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Є! — Кришка відкривається з шипінням. Всередині — дівчина, рудоволоса, вже прокидається."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Кхм. Я живу? — Кашель. — Я живу. Нова Сотник, медик. Ви мені тільки що врятували... що сталося?"
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Коротко пояснити і йти далі",
+                  "nextSceneId": "s1e1_find_crew",
+                  "relationshipChanges": {
+                    "companion_nova": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_find_crew",
+              "backgroundImageName": "bg_corridor_red",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Коридор: розкидані контейнери, одна панель стелі відвалилась і звисає на дротах. Червоне освітлення ритмічно пульсує. З кімнати відпочинку — голоси."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Кіро! Тут! — Худорлявий юнак у польовому комбінезоні виходить із дверей. — Я вже починав думати, що один прокинувся. Рен Ою, пілот. Ти в порядку?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Відносно. Де решта?"
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Тут ще двоє — механік і вантажник. Капітан... я бачив його кімнату. Він не прокинувся разом із нами."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Одразу йти до капітана",
+                  "nextSceneId": "s1e1_captain_room",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Спочатку зібрати всіх і перевірити стан",
+                  "nextSceneId": "s1e1_gather",
+                  "relationshipChanges": {
+                    "companion_ren": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_gather",
+              "backgroundImageName": "bg_crew_room",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Кімната відпочинку: шестеро людей. Двоє в шоці, один із порізаною рукою. Нова одразу береться за роботу."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Нічого критичного. Але треба знайти медкабінет, у мене тільки мінімальний набір. — Вона дивиться на Кіру. — Капітан — твоє рішення."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Піти до капітана",
+                  "nextSceneId": "s1e1_captain_room"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_captain_room",
+              "backgroundImageName": "bg_captain_cabin",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Кімната капітана. Його камера відкрита, але він сидить у кріслі — не на підлозі, не лежить. Сидить, притиснувши руки до підлокітників, і дивиться у стіну."
+                },
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "Кіро. — Його голос рівний, але очі занадто широко відкриті. — Я не міг рухатись ще двадцять хвилин після пробудження. Кріосон... щось пішло не так із дозуванням. Я чув усе. Не міг зреагувати."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ви в порядку зараз?"
+                },
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "Фізично — так. — Пауза. — АРІЙ не відповідає. Я спробував. Щось трапилось із ядром. І я не знаю де ми."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Запропонувати іти на міст разом",
+                  "nextSceneId": "s1e1_bridge_trip",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Запитати, що він пам'ятає про аварію",
+                  "nextSceneId": "s1e1_captain_memory",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_captain_memory",
+              "backgroundImageName": "bg_captain_cabin",
+              "dialogue": [
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "Перед кріосоном — все нормально. Ми ввійшли в зону Хмари Оорта за графіком. Потім — автоматичне занурення в кріо. Але я бачив крізь вікно камери, як система аварійного відліку пішла занадто рано. Щось активувало аварійний протокол у відкритому космосі."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Автоматичний аварійний — це або критична несправність, або зовнішній вплив. Метеорит. Або..."
+                },
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "Або щось, чого немає в нашій базі даних. Ідіть на міст, Кіро. Вам потрібно побачити, де ми."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Іти на міст",
+                  "nextSceneId": "s1e1_bridge_trip"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_bridge_trip",
+              "backgroundImageName": "bg_corridor_red",
+              "dialogue": [
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Я йду з тобою. — Рен виходить із-за спини. — Я пілот, міст — моя відповідальність."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Добре. Разом."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Іти обережно, перевіряючи кожен коридор",
+                  "nextSceneId": "s1e1_bridge",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Рухатись швидко — батареї не вічні",
+                  "nextSceneId": "s1e1_bridge",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_bridge",
+              "backgroundImageName": "bg_bridge_dark",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Міст корабля — panoramic вікно від підлоги до стелі. Зараз крізь нього видно не зіркове небо, а щось інше: туманне, рожево-фіолетове сяйво, яке займає половину огляду. Туманність. Вони всередині туманності."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Це... де це? Це не Хмара Оорта."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ні. Ми значно далі від курсу. — Вона дивиться на прибори, що ще тримаються на резервному живленні. — На сотні тисяч астрономічних одиниць далі."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Спробувати запустити АРІЯ вручну",
+                  "nextSceneId": "s1e1_ai_boot",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Оцінити зовнішні пошкодження корабля через камери",
+                  "nextSceneId": "s1e1_exterior",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e1_ai_boot",
+              "backgroundImageName": "bg_bridge_dark",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Ручний запуск ядра займає дванадцять хвилин. Кіра не відриває рук від клавіатури."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "...Ініціалізація завершена. Привіт, Кіро. Я пам'ятаю. Вибач, що мовчав — мене вимкнули примусово. — Голос АРІЯ — спокійний, трохи механічний. — Нас відкинуло на 340 000 астрономічних одиниць від початкового курсу. Причина — невідомий гравітаційний об'єкт. Паливо — 23%. Зв'язок із Землею — недосяжний."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Запитати АРІЯ про варіанти виживання",
+                  "nextSceneId": "s1e1_episode_end"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_exterior",
+              "backgroundImageName": "bg_bridge_dark",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Зовнішні камери показують: два з чотирьох двигунів зруйновані, сонячні панелі — три з восьми цілі, обшивка пошкоджена в хвостовому відсіку але не пробита."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Є гірше. — Вона дивиться на Рена. — Але є й краще. Корабель не розвалиться сам по собі. Треба тільки час і голова на плечах."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Кіро. Подивись. — Він показує на куток правого монітора. Маленька точка. Яскравіша за зірки. — Планета?"
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Проаналізувати точку",
+                  "nextSceneId": "s1e1_episode_end"
+                }
+              ]
+            },
+            {
+              "id": "s1e1_episode_end",
+              "backgroundImageName": "bg_bridge_dark",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Координати підтверджено. Є варіанти: перший — дрейф у туманності в режимі мінімального споживання, чекати рятівників. Розрахунковий час очікування: від 80 до 140 років. Другий — рухатись до виявленого об'єкту класу «суперземля» за 11 діб ходу на одному двигуні. Там є атмосфера і вода."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "80 років. Ми не проживемо в кріо — система пошкоджена. — Вона робить паузу. — АРІЙ, готуй курс до суперземлі."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Прийнято. Але хочу попередити: за моїми даними, ця планета має нетипові характеристики. Можлива наявність організмів."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep2",
+          "title": "Серія 2: Одинадцять діб",
+          "scenes": [
+            {
+              "id": "s1e2_day3",
+              "backgroundImageName": "bg_ship_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Третій день польоту. Корабель тримається. Люди — теж, але з напругою. Запаси розраховані на три місяці для восьми — більше, ніж достатньо. Але дрібні несправності з'являються щодня, і Кіра ремонтує, ремонтує, ремонтує."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Ти спала?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Три години. Досить."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Це не досить. — Вона простягає термос. — Кава. Справжня, остання пачка. Поділись зі мною і розкажи, що тебе турбує. Не технічно — особисто."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Поговорити з Новою",
+                  "nextSceneId": "s1e2_nova_talk",
+                  "relationshipChanges": {
+                    "companion_nova": 1
+                  }
+                },
+                {
+                  "text": "Ввічливо відмовитись — треба працювати",
+                  "nextSceneId": "s1e2_engine_room",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e2_nova_talk",
+              "backgroundImageName": "bg_crew_room",
+              "dialogue": [
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Мене турбує, що я не знаю, що нас чекає там. Планета з організмами — це звучить як одночасно надія і катастрофа."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Я медик. Для мене «організми» — це насамперед питання сумісності. Чи зможемо ми там дихати, пити воду, не отруїтись. АРІЙ каже — атмосфера схожа на земну. Але «схожа» — це не «ідентична»."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ти боїшся?"
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Весь час. Але поки є щось робити — боятись не так страшно."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Піти перевірити двигун",
+                  "nextSceneId": "s1e2_engine_room"
+                }
+              ]
+            },
+            {
+              "id": "s1e2_engine_room",
+              "backgroundImageName": "bg_engine_room",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Двигунний відсік гудить. Єдиний робочий двигун тягне корабель з максимальним навантаженням. Кіра знаходить три витоки охолоджувача і хитрий обхід, щоб зменшити навантаження."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Є. Можна збільшити ефективність на вісім відсотків. Це ще пів доби до прибуття зекономить."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Кіро. Фіксую нетипову активність попереду. Об'єкт планети посилає слабкий сигнал. Повторюваний. Регулярний."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Проаналізувати сигнал самостійно",
+                  "nextSceneId": "s1e2_signal_analysis",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Покликати Рена — він пілот, його справа",
+                  "nextSceneId": "s1e2_ren_signal",
+                  "relationshipChanges": {
+                    "companion_ren": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e2_signal_analysis",
+              "backgroundImageName": "bg_engine_room",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Сигнал — математичний. Простий: 1, 1, 2, 3, 5, 8, 13... послідовність Фібоначчі. Потім пауза — і знову."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Це не природне явище. Це або штучний маяк, або... або хтось хоче, щоб ми прийшли."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Розповісти капітану",
+                  "nextSceneId": "s1e2_captain_signal"
+                }
+              ]
+            },
+            {
+              "id": "s1e2_ren_signal",
+              "backgroundImageName": "bg_bridge_dark",
+              "dialogue": [
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Послідовність Фібоначчі. Я теж так думаю. — Він дивиться на монітор із нескрываемим захопленням. — Кіро, ми можемо бути першими людьми, які знайшли... ти розумієш?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Розумію. Але давай пам'ятати: ми ще навіть не приземлились, і корабель тримається на одному двигуні і оптимізмі."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Оптимізм — недооцінений ресурс."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Розповісти капітану",
+                  "nextSceneId": "s1e2_captain_signal"
+                }
+              ]
+            },
+            {
+              "id": "s1e2_captain_signal",
+              "backgroundImageName": "bg_captain_cabin",
+              "dialogue": [
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "Штучний сигнал. — Капітан довго мовчить. — Це або маяк цивілізації, або пастка. Ми не знаємо достатньо, щоб відповідати на нього. Поки що — мовчати і спостерігати. Дозволь їм — або йому — не знати точно, що ми там."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Розумно."
+                },
+                {
+                  "characterId": "npc_captain",
+                  "characterName": null,
+                  "text": "І ще одне. Кіро — ти де-факто тримаєш цей корабель живим. Якщо щось трапиться зі мною... ти будеш командувати. Я хочу, щоб ти це знала."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Прийняти відповідальність",
+                  "nextSceneId": "s1e2_prep_landing",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Запротестувати: «Є кращі кандидати»",
+                  "nextSceneId": "s1e2_prep_landing",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e2_prep_landing",
+              "backgroundImageName": "bg_ship_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "День дев'ятий. Планета видно неозброєним оком — блакитно-зелена, з тонкими смугами хмар. Красива. Невідома."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Кіро, посадковий модуль. Я перевірив — він цілий. Можна посадити шестеро. Двоє лишаться на орбіті з кораблем."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Я лечу. Хто іще?"
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Взяти Нову і Рена",
+                  "nextSceneId": "s1e2_episode_end",
+                  "relationshipChanges": {
+                    "companion_nova": 1,
+                    "companion_ren": 1
+                  }
+                },
+                {
+                  "text": "Взяти Рена і двох механіків",
+                  "nextSceneId": "s1e2_episode_end",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e2_episode_end",
+              "backgroundImageName": "bg_landing_module",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Посадковий модуль: тісний, гарячий, дев'ять людей і все необхідне обладнання. Планета наближається у вікні. Сигнал Фібоначчі з поверхні стає голоснішим."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "АРІЙ — збережи запис усього, що ми бачили. На будь-якому носії. Якщо ми не повернемось — хтось має це знайти."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Вже записано, Кіро. Вдалого приземлення."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep3",
+          "title": "Серія 3: Поверхня",
+          "scenes": [
+            {
+              "id": "s1e3_landing",
+              "backgroundImageName": "bg_planet_surface",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Посадка груба — один стабілізатор не спрацював, модуль нахилений на вісімнадцять градусів. Але цілий. І всі живі. Двері відчиняються, і Кіра виходить першою."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Повітря чисте — не ідеально земне, є незнайомий присмак, але АРІЙ через рацію підтверджує: «дихати можна без фільтра, кисень 19.8%, небезпечних компонентів не виявлено»."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ми на іншій планеті. — Голос не тремтить, але серце б'ється дуже швидко. — Перша людина, яка ступила сюди."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Оглянути місце посадки — де табір ставити",
+                  "nextSceneId": "s1e3_campsite",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Перевірити локатор — де сигнал Фібоначчі",
+                  "nextSceneId": "s1e3_signal_direction",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e3_campsite",
+              "backgroundImageName": "bg_planet_surface",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Рівнина, вкрита чимось схожим на мох — темно-синій, щільний. Неподалік — скальний виступ, захист від вітру. Вода у вигляді вузького потоку за двісті метрів."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Тут. Скеля прикриє від вітру. Вода поруч, відкрита місцевість — видно підходи. Ставимо базовий табір."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Я перевіряю воду. — Вона йде до потоку. — Якщо можна пити — це міняє все."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Допомогти Новій з аналізом",
+                  "nextSceneId": "s1e3_water_test",
+                  "relationshipChanges": {
+                    "companion_nova": 1
+                  }
+                },
+                {
+                  "text": "Зайнятись табором",
+                  "nextSceneId": "s1e3_signal_direction",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e3_water_test",
+              "backgroundImageName": "bg_planet_stream",
+              "dialogue": [
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "pH нормальний. Мінеральний склад... дивний, але не токсичний. Бактерії... є, але нічого схожого на земні патогени. — Вона набирає у контейнер. — Я рекомендую кип'ятити, але п'яти можна. Обережно."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ти щойно підвищила наші шанси на виживання вдвічі."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Я для цього і тут. — Пауза. — Кіро. Там у воді щось рухалось. Маленьке. Швидке. Ми не самі тут."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Спостерігати обережно",
+                  "nextSceneId": "s1e3_signal_direction",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e3_signal_direction",
+              "backgroundImageName": "bg_planet_surface",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Локатор показує сигнал за шість кілометрів на північ. Там — щось схоже на пагорби або структури, нечіткі на сенсорах."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Кіро. — Він тихо підходить. — Я дивився у бінокль. Там не пагорби. Там... форми занадто рівні. Кути. Це будівлі, Кіро."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Іти туди зараз",
+                  "nextSceneId": "s1e3_secret_scene_check",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Спочатку обладнати табір — базу треба мати",
+                  "nextSceneId": "s1e3_camp_first",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e3_secret_scene_check",
+              "backgroundImageName": "bg_planet_surface",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "ТАЄМНА СЦЕНА: якщо техніка або виживання ≥ 7, Кіра помічає деталь яку інші пропустили."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Стоп. — Вона піднімає руку. Всі зупиняються. — Земля тут інша. Між нами і будівлями — рівна смуга. Занадто рівна. Доріжка. Стародавня, але доріжка."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Тобто хтось ходив між табором... і там. Регулярно."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Або це місце не випадкове. Ми не перші, хто тут «табором» стояв."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Йти доріжкою",
+                  "nextSceneId": "s1e3_ruins_arrive"
+                }
+              ]
+            },
+            {
+              "id": "s1e3_camp_first",
+              "backgroundImageName": "bg_camp_base",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "За дві години табір готовий: укриття, ящики з обладнанням, маяк для орбітального АРІЯ. Коли Кіра виходить знову, небо помінялось — потемніло до смарагдового."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Ніч тут коротша? Чи ми не звикли до місцевого часу."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "АРІЙ каже — 18-годинна доба. Зараз — перший захід. — Вона дивиться на будівлі вдалині. — Завтра підемо туди."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити",
+                  "nextSceneId": "s1e3_ruins_arrive"
+                }
+              ]
+            },
+            {
+              "id": "s1e3_ruins_arrive",
+              "backgroundImageName": "bg_ruins_exterior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Будівлі — точніше, руїни. Але складні: правильної геометрії, з матеріалу, схожого на базальт, але легшого. Висота — метрів вісім. І повна тиша всередині."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Тут давно ніхто не жив. Але... — Він торкається стіни. — Матеріал теплий. Не від сонця — всередині тепліший."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Джерело тепла всередині. АРІЙ, фіксуєш?"
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Підтверджую. Тепловий сигнал у центрі споруди. Стабільний. Схожий на активний технічний пристрій."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Увійти всередину",
+                  "nextSceneId": "s1e3_episode_end",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Дослідити периметр перед входом",
+                  "nextSceneId": "s1e3_episode_end",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s1e3_episode_end",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Всередині — центральний зал із вертикальним стовпом, що пульсує. Синьо-білий, ритмічний. Саме від нього сигнал Фібоначчі."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Хто це збудував?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Не знаємо. Але вони хотіли, щоб ми знайшли це. Послідовність Фібоначчі — математика, яку будь-яка досить розвинена цивілізація знає. Вони позначили себе мовою, яку ми зрозуміємо."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Стовп пульсує швидше. Наче відповідає на їхнє прибуття."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "season_2",
+      "title": "Сезон 2: Вибір",
+      "episodes": [
+        {
+          "id": "ep4",
+          "title": "Серія 4: Мова стовпа",
+          "scenes": [
+            {
+              "id": "s2e4_pillar",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Три дні вони вивчають стовп. АРІЙ записує і аналізує все. Кіра не спить по шість годин, а потім засинає прямо на підлозі руїн. Рен носить їй каву."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Кіро. Я думаю, що зрозумів базову структуру. Стовп — це не просто маяк. Це сховище. Як жорсткий диск — зберігає інформацію. Дуже багато інформації."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Якого роду?"
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Карти. Зоряні карти — десятки тисяч систем. Технології. І... комунікаційний протокол. Спосіб зв'язатись із Землею."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Одразу спробувати отримати зв'язок із Землею",
+                  "nextSceneId": "s2e4_earth_contact",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Спочатку повністю зрозуміти стовп — поспіх небезпечний",
+                  "nextSceneId": "s2e4_study_first",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e4_earth_contact",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "АРІЙ під'єднується до протоколу стовпа. Сигнал посилається. Тиша — дві хвилини, десять, двадцять."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Кіро. Є відповідь. Запізнення — 47 хвилин, що відповідає швидкості світла на такій відстані. Земля нас чує."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "...Земля нас чує. — Тиша. — Всі чули? Земля. Нас. Чує."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "— тихо, але голос тремтить — Так. Всі чули."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Передати координати для порятунку",
+                  "nextSceneId": "s2e4_rescue_question",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Спочатку передати наукові дані",
+                  "nextSceneId": "s2e4_data_first",
+                  "statChanges": {
+                    "техніка": 2
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e4_study_first",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Ще два дні. Повна документація. І тільки потім — Кіра дозволяє АРІЮ ініціювати зв'язок. Відповідь приходить через 47 хвилин після сигналу."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Земля відповіла. Вони хочуть знати статус, координати та стан екіпажу."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Скажи: всі живі. І ми знайшли щось важливе."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити обмін даними",
+                  "nextSceneId": "s2e4_rescue_question"
+                }
+              ]
+            },
+            {
+              "id": "s2e4_data_first",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Кіро, ти передала дані раніше, ніж попросила про порятунок?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Земля нас вже чує. Порятунок займе роки в будь-якому разі. А ці дані — незаперечне доведення, що ми тут є. Зникнути після цього не дадуть."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "...Логічно. Жорстко — але логічно."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Передати координати",
+                  "nextSceneId": "s2e4_rescue_question"
+                }
+              ]
+            },
+            {
+              "id": "s2e4_rescue_question",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Земля підтвердила: місія порятунку буде підготовлена. Розрахунковий прибуток — 4.7 роки. Або 3.2, якщо використати стовп для прискореної навігації — такі дані вже є в їхніх руках."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Три роки або майже п'ять. Тут. На цій планеті."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Ми виживемо. Вода є, повітря є, запасів вистачить ще на рік. Потім — вчимось жити тут."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Прийняти і планувати тривале перебування",
+                  "nextSceneId": "s2e4_long_stay",
+                  "statChanges": {
+                    "виживання": 2
+                  }
+                },
+                {
+                  "text": "Попросити АРІЯ шукати спосіб прискорити повернення",
+                  "nextSceneId": "s2e4_accelerate",
+                  "statChanges": {
+                    "техніка": 2
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e4_long_stay",
+              "backgroundImageName": "bg_camp_base",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Кіра прогулюється табором. Намети, технічне обладнання, кілька саджанців, які Нова намагається пересадити з кораблю. Звичайне життя в незвичному місці."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ми тут на три роки. Мінімум. Треба вирішити: як ми хочемо провести цей час. Вижити — або дізнатись усе, що можна, поки є можливість."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Зосередитись на виживанні і безпеці",
+                  "nextSceneId": "s2e4_episode_end",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Дослідження — ми тут як науковці",
+                  "nextSceneId": "s2e4_episode_end",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e4_accelerate",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Я вивчив дані стовпа глибше. Є варіант. Стовп — це не просто маяк, це навігаційний вузол мережі. Якщо активувати його на передачу, він може відкрити «коридор» — щось на кшталт гравітаційного тунелю. Ризик невідомий."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ризик невідомий — це погано. Але три роки на чужій планеті теж ризик."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Рішення за вами, Кіро. Завжди за вами."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Вивчити стовп детальніше перед рішенням",
+                  "nextSceneId": "s2e4_episode_end",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e4_episode_end",
+              "backgroundImageName": "bg_camp_base",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Ніч на планеті. Небо — темно-зелене, без місяця, але з кільцем дрібних астероїдів, що виблискують зорепадом щогодини. Рен сидить поруч із Кірою, обидва дивляться вгору."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Ти боїшся повертатись?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Я боюсь, що якщо ми повернемось — ніхто не повірить. Або повірять, але неправильно зрозуміють."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Ми зрозуміємо. Ми — свідки. — Пауза. — Кіро, я не хочу, щоб ти забула: ти виглядаєш так, ніби тягнеш весь корабель сама. Але ми теж тут. Ти не сама."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep5",
+          "title": "Серія 5: Місяці",
+          "scenes": [
+            {
+              "id": "s2e5_months_later",
+              "backgroundImageName": "bg_camp_expanded",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Місяць сьомий. Табір виріс — є постійні укриття, город з земних культур, що несподівано вдалися в місцевому ґрунті, і навіть маленька лабораторія Нови в руїнах."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Кіро, подивись. — Вона показує контейнер. — Помідори. Справжні. Ростуть тут, на чужій планеті, у ґрунті, який я зробила частково із місцевого моху."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Нова. Ти щойно зробила людство міжпланетним сільськогосподарським видом."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Офіційна дата народження — сьогодні."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Відсвяткувати — це справді важливо",
+                  "nextSceneId": "s2e5_celebration",
+                  "relationshipChanges": {
+                    "companion_nova": 1,
+                    "companion_ren": 1
+                  }
+                },
+                {
+                  "text": "Записати дані і передати на Землю",
+                  "nextSceneId": "s2e5_data_send",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e5_celebration",
+              "backgroundImageName": "bg_camp_expanded",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Вечеря: смажені помідори і запаси з корабля. Всі восьмеро за столом. Хтось знайшов стару музику на планшеті. Рен намагається навчити Нову танцювати під нульову гравітацію — у ній немає, але він намагається."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "— про себе — Ось це. Ось чому я тягну. Не заради даних, не заради Землі. Заради цього: щоб вони всі могли бути живими і сміятись на чужій планеті."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити",
+                  "nextSceneId": "s2e5_pillar_change"
+                }
+              ]
+            },
+            {
+              "id": "s2e5_data_send",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Дані відправлено. Земля відповіла: «Неймовірно. Продовжуйте.» — АРІЙ робить паузу. — Кіро, мені здається, вони мало уявляють, що «продовжувати» означає тут практично."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ніколи не уявляють. Але вони намагаються. — Вона встає. — Арію, а ти? Тобі подобається тут?"
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Я — ШІ. Мені не «подобається». Але якби міг — так. Тут дуже багато нового."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити",
+                  "nextSceneId": "s2e5_pillar_change"
+                }
+              ]
+            },
+            {
+              "id": "s2e5_pillar_change",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Кіро — терміново. Стовп змінив частоту. Сигнал Фібоначчі більше не надсилається. Замість нього — нова послідовність. Я не розпізнаю."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Зміна після того, як ми встановили контакт із Землею?"
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Через 14 годин після. Можлива причина: стовп зафіксував, що хтось «прочитав» маяк і відповів. Він переключився на наступний рівень комунікації."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Аналізувати нову послідовність самостійно",
+                  "nextSceneId": "s2e5_new_sequence",
+                  "statChanges": {
+                    "техніка": 2
+                  }
+                },
+                {
+                  "text": "Дати АРІЮ час — він розшифрує краще",
+                  "nextSceneId": "s2e5_ai_decode",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e5_new_sequence",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Кіра сидить навпроти стовпа шість годин. Послідовність — числова, але не математична в звичайному сенсі. Більше схожа на координати. Але не просторові — часові?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "АРІЙ. Що якщо це не «де», а «коли»? Тимчасові координати. Дата побудови. Або... дата, коли тут хтось буде ще раз."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Перевірити гіпотезу",
+                  "nextSceneId": "s2e5_time_coords",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e5_ai_decode",
+              "backgroundImageName": "bg_camp_base",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Мені потрібно 48 годин. Можу надати попередній аналіз зараз: послідовність із великою вірогідністю є часовими координатами. Розшифровка точної дати — в процесі."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Часові координати. Добре. Чекаємо."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити",
+                  "nextSceneId": "s2e5_time_coords"
+                }
+              ]
+            },
+            {
+              "id": "s2e5_time_coords",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Розшифровка завершена. Часові координати відповідають одній конкретній даті — за земним літочисленням — 340 місяців від сьогодні. Приблизно 28 земних років звідси."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "28 років. Хтось прийде сюди через 28 років. Або повернеться."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Ті, хто це збудував."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Вирішити залишити повідомлення для них",
+                  "nextSceneId": "s2e5_message_leave",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                },
+                {
+                  "text": "Порадитись із командою",
+                  "nextSceneId": "s2e5_team_vote",
+                  "relationshipChanges": {
+                    "companion_nova": 1,
+                    "companion_ren": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e5_message_leave",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ми залишимо повідомлення. У стовп — якщо він може зберігати, він збереже. Що ми — люди — були тут. Що ми знайшли їхній маяк. Що ми зрозуміли послідовність. Що ми чекали їх, але нам треба було додому."
+                },
+                {
+                  "characterId": "npc_ai",
+                  "characterName": null,
+                  "text": "Я підготую протокол запису. Кіро — хочеш написати особисто?"
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Так. Я хочу, щоб вони знали: ми прийшли без зброї. І пішли без нічого, крім знань."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити до фіналу",
+                  "nextSceneId": "s2e5_episode_end"
+                }
+              ]
+            },
+            {
+              "id": "s2e5_team_vote",
+              "backgroundImageName": "bg_camp_expanded",
+              "dialogue": [
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Я — за залишити повідомлення. Якщо вони достатньо розумні, щоб побудувати маяк і написати Фібоначчі — вони зрозуміють доброзичливість."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Я — теж за. Але Кіро пишуть від імені всіх нас. Це має відображати нас усіх."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Домовились."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Продовжити",
+                  "nextSceneId": "s2e5_episode_end"
+                }
+              ]
+            },
+            {
+              "id": "s2e5_episode_end",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Місяць дев'ятий. Повідомлення записано. Земля надіслала підтвердження: рятувальна місія вийде через шість місяців, прибуде за 2.8 роки по коридору стовпа."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Два роки і вісім місяців. Ми справимось."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "У нас є помідори. Ми справимось із чим завгодно."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ep6",
+          "title": "Серія 6: Додому",
+          "scenes": [
+            {
+              "id": "s2e6_ship_arrives",
+              "backgroundImageName": "bg_planet_sky",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Рік і одинадцять місяців на планеті. Рятувальний корабель на орбіті — два дні тому АРІЙ зафіксував його сигнал. Тепер він сходить нижче, і всі вісім людей стоять і дивляться на вогняну точку в небі, що росте."
+                },
+                {
+                  "characterId": "companion_ren",
+                  "characterName": null,
+                  "text": "Вони прийшли."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Вони прийшли."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Підготувати все до відльоту",
+                  "nextSceneId": "s2e6_departure_prep",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                },
+                {
+                  "text": "Провести останній обхід руїн",
+                  "nextSceneId": "s2e6_last_visit",
+                  "statChanges": {
+                    "техніка": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e6_last_visit",
+              "backgroundImageName": "bg_ruins_interior",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Стовп пульсує спокійно — той самий ритм, що і завжди. Кіра стоїть перед ним і розуміє, що прощається."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Твоє повідомлення ми прочитали. Наше — залишили. Сподіваюсь, через 26 років — хтось з вас прочитає. І зрозуміє, що ми були добрими гостями."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Стовп на мить спалахує яскравіше — і гасне до звичного ритму. Може, збіг. Може — відповідь."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Іти до корабля",
+                  "nextSceneId": "s2e6_departure_prep"
+                }
+              ]
+            },
+            {
+              "id": "s2e6_departure_prep",
+              "backgroundImageName": "bg_camp_expanded",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Збори. Кожен бере лише необхідне: дані, зразки, особисті речі. Нова копає останній помідорний кущ — забирає з собою."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Я знаю, це безглуздо, але..."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ні, правильно. Земля повинна знати, що тут росте. І цей кущ — найкращий доказ."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Сфотографувати табір на пам'ять",
+                  "nextSceneId": "s2e6_farewell_scene",
+                  "relationshipChanges": {
+                    "companion_nova": 1,
+                    "companion_ren": 1
+                  }
+                },
+                {
+                  "text": "Рухатись — час дорогий",
+                  "nextSceneId": "s2e6_farewell_scene",
+                  "statChanges": {
+                    "виживання": 1
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e6_farewell_scene",
+              "backgroundImageName": "bg_planet_surface",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Вони йдуть до місця посадки рятувального шаттла. Синій мох під ногами, смарагдове небо, кільця астероїдів на горизонті."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "— про себе — Ми прийшли сюди випадково. Ми вижили не тому, що були найсильнішими — а тому, що думали, слухали і не лякались нового. Я не знаю, яким буде світ, коли ми повернемось. Два роки — не вічність. Але я вже інша."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "Сісти у шаттл",
+                  "nextSceneId": "s2e6_final_route"
+                }
+              ]
+            },
+            {
+              "id": "s2e6_final_route",
+              "backgroundImageName": "bg_rescue_shuttle",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Технічна сцена-маршрутизатор."
+                }
+              ],
+              "choices": [
+                {
+                  "text": "",
+                  "nextSceneId": "s2e6_ending_default",
+                  "conditionalRoutes": {
+                    "defaultSceneId": "s2e6_ending_default",
+                    "balanceSceneId": "s2e6_ending_balance",
+                    "prefix": "s2e6_ending_"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "s2e6_ending_техніка",
+              "backgroundImageName": "bg_earth_lab",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "ФІНАЛ: ШЛЯХ ІНЖЕНЕРА"
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Земля. Шість місяців після повернення. Кіра стоїть перед комісією з простягнутим в руці носієм даних зі стовпа — терабайти зоряних карт, технологічних схем, навігаційних протоколів."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Ці дані переведуть людство на двісті років вперед у розвитку космічних технологій. Але важливіше не що там — а звідки. Ми не самотні. І нас чекають через 26 років. Думаю, нам варто підготуватись."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Через рік Кіра очолює нову місію. Цього разу — навмисну. Цього разу — з відповіддю на послідовність Фібоначчі."
+                }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2e6_ending_виживання",
+              "backgroundImageName": "bg_earth_garden",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "ФІНАЛ: ШЛЯХ ПЕРШОПРОХІДЦЯ"
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Земля. Рік після повернення. Кіра стоїть у маленькій теплиці — помідорні кущі з чужої планети ростуть тут, у штучному мікрокліматі. Поряд — Нова, що замальовує ботанічний атлас."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Знаєш, що мені найбільше запам'яталось? Не стовп і не сигнал. Той перший ранок, коли я вийшла і подихала тим повітрям. Живим. Іншим. Реальним."
+                },
+                {
+                  "characterId": "companion_nova",
+                  "characterName": null,
+                  "text": "Перша людина на новій планеті."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Перша з багатьох. Ми відкрили двері. Тепер черга решти."
+                }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2e6_ending_balance",
+              "backgroundImageName": "bg_earth_conference",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "ФІНАЛ: РІВНОВАГА МІЖ ЗІРКАМИ"
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Земля. Рік після повернення. Кіра виступає перед аудиторією — вчені, інженери, представники урядів."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Люди запитують: ми там виживали чи досліджували? Відповідь — і те, й інше. Бо виживання без знань — це просто зволікання. А знання без виживання — нікому не потрібні. Ми не вибирали між технікою і інстинктом. Ми навчились використовувати обидва."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Після виступу до неї підходять Нова і Рен. Вони — команда, що пережила все разом. Через 25 років, коли перша офіційна місія до тієї планети відстикується від орбіти, у списку екіпажу — три знайомі імені."
+                }
+              ],
+              "choices": []
+            },
+            {
+              "id": "s2e6_ending_default",
+              "backgroundImageName": "bg_earth_home",
+              "dialogue": [
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "ФІНАЛ: ПОВЕРНЕННЯ"
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Земля. Вдома. Кіра сидить у маленькій квартирі — через вікно видно місто, гул якого спочатку здається надто гучним після двох тихих років на планеті."
+                },
+                {
+                  "characterId": "mc_kira",
+                  "characterName": null,
+                  "text": "Я була в космосі, знайшла сліди чужої цивілізації, виростила помідори на чужій планеті і повернулась живою. — Вона дивиться у вікно. — І все одно треба мити посуд."
+                },
+                {
+                  "characterId": null,
+                  "characterName": null,
+                  "text": "Але вона посміхається. Бо знає: там, за вікном, ніхто не підозрює, якою маленькою є земля — і якими великими можуть бути люди."
+                }
+              ],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

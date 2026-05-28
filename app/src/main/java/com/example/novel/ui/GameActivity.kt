@@ -11,7 +11,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.novel.R
 import com.example.novel.data.CharacterType
@@ -22,8 +21,6 @@ import com.example.novel.data.Scene
 import com.example.novel.data.StoryCharacter
 import com.example.novel.data.StoryContent
 import com.example.novel.data.StoryRepository
-import com.example.novel.save.ProgressSnapshot
-import com.example.novel.save.ResetBottomSheet
 import com.example.novel.utils.IntentKeys
 import com.example.novel.save.SaveData
 import com.example.novel.save.SaveManager
@@ -53,8 +50,6 @@ class GameActivity : AppCompatActivity() {
     private lateinit var viewTapTarget: View
     /** Кнопка виходу в головне меню */
     private lateinit var exitToMenuButton: Button
-    /** Кнопка скидання прогресу під час гри */
-    private lateinit var resetInGameButton: Button
     /** Спливаюче сповіщення про бонуси після вибору */
     private lateinit var choiceResultTextView: TextView
     /** Індикатор поточних статів коли є вибори з умовами */
@@ -84,12 +79,6 @@ class GameActivity : AppCompatActivity() {
     private var currentLineIndex = 0
     /** Стан гравця: стати, предмети, стосунки */
     private val session = PlayerSession()
-
-    /**
-     * Знімки стану гравця на початку кожної серії.
-     * Ключ: "$seasonId/$episodeId". Заповнюється автоматично при переході до нової серії.
-     */
-    private val episodeSnapshots = mutableMapOf<String, ProgressSnapshot>()
     /** Лог реплік та виборів поточної серії */
     private val dialogLog = mutableListOf<DialogLogEntry>()
     /** Handler для автоматичного приховування сповіщення після вибору */
@@ -117,7 +106,6 @@ class GameActivity : AppCompatActivity() {
         choicesContainer = findViewById(R.id.choicesContainer)
         viewTapTarget = findViewById(R.id.viewTapTarget)
         exitToMenuButton = findViewById(R.id.buttonExitToMenu)
-        resetInGameButton = findViewById(R.id.buttonResetInGame)
         choiceResultTextView = findViewById(R.id.textViewChoiceResult)
         statHintTextView = findViewById(R.id.textViewStatHint)
         dialogLogOverlay = findViewById(R.id.dialogLogOverlay)
@@ -138,10 +126,9 @@ class GameActivity : AppCompatActivity() {
 
         viewTapTarget.setOnClickListener(advanceOrCloseLog)
         storyTextView.setOnClickListener(advanceOrCloseLog)
-        /** Натискання будь-де на оверлей логу закриває його */
         dialogLogOverlay.setOnClickListener { hideDialogLog() }
-        exitToMenuButton.setOnClickListener { finish() }
-        resetInGameButton.setOnClickListener { showInGameResetDialog() }
+        textViewDialogLog.setOnClickListener { hideDialogLog() }
+        exitToMenuButton.setOnClickListener { exitGameWithResult() }
         buttonOpenLog.setOnClickListener {
             if (dialogLogOverlay.visibility == View.VISIBLE) hideDialogLog()
             else showDialogLog()
@@ -153,102 +140,54 @@ class GameActivity : AppCompatActivity() {
      * Якщо є збереження — відновлює прогрес, інакше починає з першої сцени.
      */
     private fun loadStory() {
-        val storyId = intent.getStringExtra(IntentKeys.STORY_ID)
-
-        if (storyId == null) {
-            finish()
-            return
-        }
-
+        val storyId = intent.getStringExtra(IntentKeys.STORY_ID) ?: run { finish(); return }
         currentStoryId = storyId
-        val loadedStory = storyRepository.loadStoryContent(storyId)
 
-        if (loadedStory == null) {
-            Toast.makeText(
-                this,
-                "Не вдалося завантажити історію",
-                Toast.LENGTH_LONG
-            ).show()
-
+        storyContent = storyRepository.loadStoryContent(storyId) ?: run {
+            Toast.makeText(this, "Не вдалося завантажити історію", Toast.LENGTH_LONG).show()
             finish()
             return
         }
 
-        storyContent = loadedStory
-        val saveData = saveManager.loadGame(storyId)
-
-        if (saveData != null) {
-            currentSeasonId = saveData.currentSeasonId
-            currentEpisodeId = saveData.currentEpisodeId
-            /** Відновлюємо накопичені знімки серій із збереження */
-            episodeSnapshots.putAll(saveData.episodeSnapshots)
-            restoreSavedProgress(saveData)
+        val save = saveManager.loadGame(storyId)
+        if (save != null) {
+            restoreProgress(save)
         } else {
-            val firstSeason = storyContent.seasons.firstOrNull()
-            val firstEpisode = firstSeason?.episodes?.firstOrNull()
-            val firstScene = firstEpisode?.scenes?.firstOrNull()
-
-            if (firstSeason != null && firstEpisode != null && firstScene != null) {
-                currentSeasonId = firstSeason.id
-                currentEpisodeId = firstEpisode.id
-                /** Знімок перед першою серією — порожній стан */
-                saveEpisodeSnapshot()
-                displayScene(firstScene)
-            } else {
-                Toast.makeText(this, "Помилка структури історії", Toast.LENGTH_SHORT).show()
-                finish()
-            }
+            startFromBeginning()
         }
+    }
+
+    /** Починає гру з самого початку: перший сезон → перша серія → перша сцена. */
+    private fun startFromBeginning() {
+        val firstSeason  = storyContent.seasons.firstOrNull() ?: return finishWithError()
+        val firstEpisode = firstSeason.episodes.firstOrNull() ?: return finishWithError()
+        val firstScene   = firstEpisode.scenes.firstOrNull() ?: return finishWithError()
+        currentSeasonId  = firstSeason.id
+        currentEpisodeId = firstEpisode.id
+        displayScene(firstScene)
     }
 
     /**
-     * Відновлює стан сесії та відображає потрібну сцену після завантаження збереження.
-     * Якщо збереження містить маркер скидання — відкриває першу сцену серії.
+     * Відновлює прогрес зі збереженого файлу.
+     * Спочатку шукає точну сцену за ID; якщо не знаходить (наприклад, після оновлення контенту) —
+     * відкриває першу сцену серії.
      */
-    private fun restoreSavedProgress(saveData: SaveData) {
-        session.restoreSession(
-            restoredStats         = saveData.stats,
-            restoredItems         = saveData.items,
-            restoredRelationships = saveData.relationships
-        )
+    private fun restoreProgress(save: SaveData) {
+        currentSeasonId  = save.currentSeasonId
+        currentEpisodeId = save.currentEpisodeId
+        session.restoreSession(save.stats, save.items, save.relationships)
 
-        val isResetEntry = saveData.currentSceneId.startsWith("RESET_TO_")
-
-        val targetScene = if (isResetEntry) {
-            /** Після скидання — починаємо з першої сцени серії */
-            storyContent.seasons
-                .find { it.id == currentSeasonId }
-                ?.episodes?.find { it.id == currentEpisodeId }
-                ?.scenes?.firstOrNull()
-        } else {
-            storyContent.seasons
-                .find { it.id == currentSeasonId }
-                ?.episodes?.find { it.id == currentEpisodeId }
-                ?.scenes?.find { it.id == saveData.currentSceneId }
-        }
-
-        if (targetScene != null) {
-            displayScene(targetScene)
-        } else {
-            navigateToScene(saveData.currentSceneId)
-        }
+        val scene = findScene(currentSeasonId, currentEpisodeId, save.currentSceneId)
+            ?: findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)
+            ?: run { finishWithError(); return }
+        displayScene(scene)
     }
 
-    /**
-     * Зберігає знімок поточного стану гравця як точку початку активної серії.
-     * Знімок використовується для відновлення стану при скиданні серії або сезону.
-     * Викликається перед переходом до кожної нової серії.
-     */
-    private fun saveEpisodeSnapshot() {
-        episodeSnapshots[snapshotKey(currentSeasonId, currentEpisodeId)] = ProgressSnapshot(
-            stats         = session.getAllStats(),
-            items         = session.getAllItems(),
-            relationships = session.getAllRelationships()
-        )
+    /** Показує помилку структури та повертається у меню. */
+    private fun finishWithError() {
+        Toast.makeText(this, "Помилка структури історії", Toast.LENGTH_SHORT).show()
+        finish()
     }
-
-    /** Формує ключ знімку у форматі "seasonId/episodeId" */
-    private fun snapshotKey(seasonId: String, episodeId: String) = "$seasonId/$episodeId"
 
     /**
      * Відображає нову сцену: скидає індекс репліки, очищує вибори та оновлює UI.
@@ -261,7 +200,7 @@ class GameActivity : AppCompatActivity() {
         statHintTextView.visibility = View.GONE
 
         updateBackground(scene.backgroundImageName)
-        updateDialogueUI()
+        showCurrentLine()
 
         if (scene.dialogue.size <= 1 && scene.choices.isNotEmpty()) {
             showChoices(scene)
@@ -278,53 +217,53 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Оновлює текст діалогу, спрайти персонажів і додає поточну репліку до логу.
+     * Відображає поточну репліку за індексом currentLineIndex.
+     * Додає запис до dialogLog для подальшого перегляду в лозі.
+     *
+     * Три варіанти:
+     * 1. characterId == null → авторський текст (нарратор), спрайти приховані
+     * 2. Персонаж знайдений у storySettings → показуємо спрайт і ім'я з даних
+     * 3. Персонаж не знайдений → показуємо резервне ім'я з репліки, спрайт прихований
      */
-    private fun updateDialogueUI() {
+    private fun showCurrentLine() {
         val scene = currentScene ?: return
         if (scene.dialogue.isEmpty() || currentLineIndex >= scene.dialogue.size) return
 
-        val currentLine = scene.dialogue[currentLineIndex]
-        storyTextView.text = currentLine.text
+        val line = scene.dialogue[currentLineIndex]
+        storyTextView.text = line.text
 
-        /** Визначаємо ім'я для логу */
-        val speakerName = when {
-            currentLine.characterId == null -> "Автор"
-            else -> storyContent.storySettings.characters
-                .find { it.id == currentLine.characterId }?.name
-                ?: currentLine.characterName
-                ?: currentLine.characterId
-        }
-        dialogLog.add(DialogLogEntry.Line(speakerName ?: "Автор", currentLine.text))
+        val speakerName = resolveSpeakerName(line.characterId, line.characterName)
+        dialogLog.add(DialogLogEntry.Line(speakerName, line.text))
 
-        if (currentLine.characterId == null) {
-            showNarrator()
+        if (line.characterId == null) {
+            characterNameTextView.visibility = View.GONE
+            hideCharacters()
             return
         }
 
-        val character = storyContent.storySettings.characters.find { it.id == currentLine.characterId }
-
+        val character = storyContent.storySettings.characters.find { it.id == line.characterId }
         if (character != null) {
             showCharacter(character)
         } else {
-            /** Fallback якщо персонажа не знайдено */
-            characterNameTextView.text = currentLine.characterName ?: currentLine.characterId
+            characterNameTextView.text = line.characterName ?: line.characterId
+            characterNameTextView.visibility = View.VISIBLE
             hideCharacters()
         }
     }
 
     /**
-     * Відображає репліку наратора без персонажів.
+     * Визначає ім'я спікера для запису у лог.
      */
-    @SuppressLint("SetTextI18n")
-    private fun showNarrator() {
-        characterNameTextView.text = "Автор"
-        hideCharacters()
+    private fun resolveSpeakerName(characterId: String?, fallback: String?): String {
+        if (characterId == null) return "Автор"
+        return storyContent.storySettings.characters.find { it.id == characterId }?.name
+            ?: fallback ?: characterId
     }
 
     /** Відображає персонажа і його спрайт. MC — справа, всі інші — зліва. */
     @SuppressLint("DiscouragedApi")
     private fun showCharacter(character: StoryCharacter) {
+        characterNameTextView.visibility = View.VISIBLE
         characterNameTextView.text = character.name
         val spriteId = resources.getIdentifier(character.imageName, "drawable", packageName)
 
@@ -361,13 +300,23 @@ class GameActivity : AppCompatActivity() {
 
         if (currentLineIndex < scene.dialogue.lastIndex) {
             currentLineIndex++
-            updateDialogueUI()
+            showCurrentLine()
 
             if (currentLineIndex == scene.dialogue.lastIndex  && scene.choices.isNotEmpty()) {
+                val immediateRouteChoice = scene.choices.find { it.text.isEmpty() && it.conditionalRoutes != null }
+                if (immediateRouteChoice != null) {
+                    processChoice(immediateRouteChoice)
+                    return
+                }
                 showChoices(scene)
             }
         } else if (scene.choices.isEmpty()) {
             handleEpisodeEnd()
+        } else {
+            val automaticChoice = scene.choices.find { it.text.isEmpty() }
+            if (automaticChoice != null) {
+                processChoice(automaticChoice)
+            }
         }
     }
 
@@ -376,7 +325,8 @@ class GameActivity : AppCompatActivity() {
      */
     private fun showChoices(scene: Scene) {
         choicesContainer.removeAllViews()
-        if (scene.choices.isEmpty()) return
+        val visibleChoices = scene.choices.filter { it.text.isNotEmpty() }
+        if (visibleChoices.isEmpty()) return
 
         updateStatHint(scene.choices)
         scene.choices.forEach { choicesContainer.addView(createChoiceButton(it)) }
@@ -420,17 +370,11 @@ class GameActivity : AppCompatActivity() {
      */
     private fun buildChoiceText(choice: Choice, isAvailable: Boolean): String {
         if (isAvailable) return choice.text
-        var text = choice.text
-
-        if (choice.requiredStatName != null) {
-            text += " [Потрібно: " + "${choice.requiredStatName} " + "${choice.requiredStatValue}]"
+        val suffix = buildString {
+            if (choice.requiredStatName != null) append(" [Потрібно: ${choice.requiredStatName} ${choice.requiredStatValue}]")
+            if (choice.requiredItem != null) append(" [Потрібен предмет: ${choice.requiredItem}]")
         }
-
-        if (choice.requiredItem != null) {
-            text += " [Потрібен предмет: " + "${choice.requiredItem}]"
-        }
-
-        return text
+        return choice.text + suffix
     }
 
     /**
@@ -442,8 +386,12 @@ class GameActivity : AppCompatActivity() {
         choice.statChanges?.let { session.applyStatChanges(it) }
         choice.relationshipChanges?.let { session.applyRelationshipChanges(it) }
         choice.awardItem?.let { session.addItem(it) }
-        showChoiceResultToast(choice)
-        dialogLog.add(DialogLogEntry.PlayerChoice(choice.text))
+
+        if (choice.text.isNotEmpty()) {
+            showChoiceResultToast(choice)
+            dialogLog.add(DialogLogEntry.PlayerChoice(choice.text))
+        }
+
         val targetSceneId = resolveTargetScene(choice)
         saveProgress(targetSceneId)
         navigateToScene(targetSceneId)
@@ -466,16 +414,9 @@ class GameActivity : AppCompatActivity() {
      * Переходить до сцени за її ID у межах поточної серії.
      */
     private fun navigateToScene(sceneId: String) {
-        val scene = storyContent.seasons
-            .find { it.id == currentSeasonId }
-            ?.episodes?.find { it.id == currentEpisodeId }
-            ?.scenes?.find { it.id == sceneId }
-
-        if (scene != null) {
-            displayScene(scene)
-        } else {
-            Toast.makeText(this, "Помилка: сцену $sceneId не знайдено", Toast.LENGTH_SHORT).show()
-        }
+        val scene = findScene(currentSeasonId, currentEpisodeId, sceneId)
+        if (scene != null) displayScene(scene)
+        else Toast.makeText(this, "Помилка: сцену $sceneId не знайдено", Toast.LENGTH_SHORT).show()
     }
 
     /**
@@ -488,38 +429,37 @@ class GameActivity : AppCompatActivity() {
         val currentSeason = storyContent.seasons.find { it.id == currentSeasonId } ?: return
         val currentEpisodeIndex = currentSeason.episodes.indexOfFirst { it.id == currentEpisodeId }
 
+        // Налаштовуємо результат для повернення в головне меню
+        val resultIntent = android.content.Intent().apply {
+            putExtra(IntentKeys.STORY_ID, currentStoryId)
+        }
+        setResult(RESULT_OK, resultIntent)
+
         /** Є наступна серія в поточному сезоні */
-        if (currentEpisodeIndex != -1 && currentEpisodeIndex < currentSeason.episodes.lastIndex) {
+        if (currentEpisodeIndex in 0 until currentSeason.episodes.lastIndex) {
             val nextEpisode = currentSeason.episodes[currentEpisodeIndex + 1]
-            val firstScene = nextEpisode.scenes.firstOrNull()
-
             currentEpisodeId = nextEpisode.id
-            /** Знімок стану перед початком нової серії */
-            saveEpisodeSnapshot()
-            if (firstScene != null) saveProgress(firstScene.id)
-
+            nextEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
             Toast.makeText(this, "Серію завершено! Прогрес збережено.", Toast.LENGTH_SHORT).show()
-            finish()
+            exitGameWithResult()
             return
         }
 
         val currentSeasonIndex = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
 
         /** Є наступний сезон */
-        if (currentSeasonIndex != -1 && currentSeasonIndex < storyContent.seasons.lastIndex) {
+        if (currentSeasonIndex in 0 until storyContent.seasons.lastIndex) {
             val nextSeason = storyContent.seasons[currentSeasonIndex + 1]
             val firstEpisode = nextSeason.episodes.firstOrNull()
-            val firstScene = firstEpisode?.scenes?.firstOrNull()
-
             currentSeasonId = nextSeason.id
-            if (firstEpisode != null) currentEpisodeId = firstEpisode.id
 
-            /** Знімок стану перед початком нового сезону (і нової серії) */
-            saveEpisodeSnapshot()
-            if (firstScene != null) saveProgress(firstScene.id)
+            if (firstEpisode != null) {
+                currentEpisodeId = firstEpisode.id
+                firstEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
+            }
 
             Toast.makeText(this, "Сезон завершено! Перехід до нового сезону.", Toast.LENGTH_SHORT).show()
-            finish()
+            exitGameWithResult()
             return
         }
 
@@ -527,18 +467,17 @@ class GameActivity : AppCompatActivity() {
         saveManager.saveGame(
             currentStoryId,
             SaveData(
-                currentSeasonId  = "FINISHED",
+                currentSeasonId = "FINISHED",
                 currentEpisodeId = "FINISHED",
-                currentSceneId   = "FINISHED",
-                stats            = session.getAllStats(),
-                items            = session.getAllItems(),
-                relationships    = session.getAllRelationships(),
-                episodeSnapshots = episodeSnapshots.toMap()
+                currentSceneId = "FINISHED",
+                stats = session.getAllStats(),
+                items = session.getAllItems(),
+                relationships = session.getAllRelationships()
             )
         )
 
         Toast.makeText(this, "Вітаємо! Ви повністю пройшли історію!", Toast.LENGTH_LONG).show()
-        finish()
+        exitGameWithResult()
     }
 
     /**
@@ -548,118 +487,34 @@ class GameActivity : AppCompatActivity() {
         saveManager.saveGame(
             currentStoryId,
             SaveData(
-                currentSeasonId  = currentSeasonId,
+                currentSeasonId = currentSeasonId,
                 currentEpisodeId = currentEpisodeId,
-                currentSceneId   = sceneId,
-                stats            = session.getAllStats(),
-                items            = session.getAllItems(),
-                relationships    = session.getAllRelationships(),
-                episodeSnapshots = episodeSnapshots.toMap()
+                currentSceneId = sceneId,
+                currentSeasonNumber = currentSeasonNumber(),
+                currentEpisodeNumber = currentEpisodeNumber(),
+                stats = session.getAllStats(),
+                items = session.getAllItems(),
+                relationships = session.getAllRelationships()
             )
         )
     }
 
-    /**
-     * Показує компактний AlertDialog з трьома варіантами скидання прогресу.
-     *
-     * Логіка активності кнопок:
-     * - "Скинути серію" — активна тільки якщо серія ще не завершена
-     *   (знімок є і поточна сцена не є першою сценою після переходу)
-     * - "Скинути сезон" — завжди активна
-     * - "Скинути все"   — завжди активна
-     */
-    private fun showInGameResetDialog() {
-        val save = saveManager.loadGame(currentStoryId) ?: return
-        val dialogView = layoutInflater.inflate(R.layout.dialog_reset_ingame, null)
-        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    private fun currentSeasonNumber(): Int =
+        storyContent.seasons.indexOfFirst { it.id == currentSeasonId } + 1
 
-        val btnEpisode = dialogView.findViewById<Button>(R.id.buttonResetEpisode)
-        val btnSeason = dialogView.findViewById<Button>(R.id.buttonResetSeason)
-        val btnAll = dialogView.findViewById<Button>(R.id.buttonResetAll)
+    private fun currentEpisodeNumber(): Int =
+        storyContent.seasons.find { it.id == currentSeasonId }
+            ?.episodes?.indexOfFirst { it.id == currentEpisodeId }?.plus(1) ?: 1
 
-        /**
-         * Серію можна скинути лише якщо гравець вже зробив хоч один хід у ній.
-         * Ознака: знімок є, але поточна сцена — не перша в серії.
-         */
-        val episodeKey    = snapshotKey(currentSeasonId, currentEpisodeId)
-        val hasSnapshot   = save.episodeSnapshots.containsKey(episodeKey)
-        val firstSceneId  = storyContent.seasons
-            .find { it.id == currentSeasonId }
-            ?.episodes?.find { it.id == currentEpisodeId }
-            ?.scenes?.firstOrNull()?.id
-        val isAtFirstScene = save.currentSceneId == firstSceneId
+    private fun findScene(seasonId: String, episodeId: String, sceneId: String) =
+        storyContent.seasons.find { it.id == seasonId }
+            ?.episodes?.find { it.id == episodeId }
+            ?.scenes?.find { it.id == sceneId }
 
-        /** Кнопка "Скинути серію" неактивна якщо серія щойно розпочалась або ми на першій сцені */
-        val episodeResetEnabled = hasSnapshot && !isAtFirstScene
-        btnEpisode.isEnabled = episodeResetEnabled
-        btnEpisode.alpha     = if (episodeResetEnabled) 1.0f else 0.4f
-
-        btnEpisode.setOnClickListener {
-            dialog.dismiss()
-            applyInGameReset(ResetBottomSheet.ResetType.EPISODE, save)
-        }
-        btnSeason.setOnClickListener {
-            dialog.dismiss()
-            applyInGameReset(ResetBottomSheet.ResetType.SEASON, save)
-        }
-        btnAll.setOnClickListener {
-            dialog.dismiss()
-            saveManager.clearSave(currentStoryId)
-            finish()
-        }
-
-        dialog.show()
-    }
-
-    /**
-     * Застосовує скидання серії або сезону безпосередньо під час гри:
-     * відновлює стан сесії зі знімку та перезавантажує першу сцену без виходу в меню.
-     */
-    private fun applyInGameReset(resetType: ResetBottomSheet.ResetType, save: SaveData) {
-        when (resetType) {
-            ResetBottomSheet.ResetType.EPISODE -> {
-                val key      = snapshotKey(currentSeasonId, currentEpisodeId)
-                val snapshot = save.episodeSnapshots[key] ?: return
-                session.restoreSession(snapshot.stats, snapshot.items, snapshot.relationships)
-                /** Знімок не чіпаємо — лишається для повторних скидань цієї серії */
-            }
-
-            ResetBottomSheet.ResetType.SEASON -> {
-                val firstKey = save.episodeSnapshots.keys
-                    .filter { it.startsWith("$currentSeasonId/") }
-                    .minOrNull() ?: return
-                val snapshot       = save.episodeSnapshots[firstKey] ?: return
-                val firstEpisodeId = firstKey.substringAfter("/")
-
-                session.restoreSession(snapshot.stats, snapshot.items, snapshot.relationships)
-                currentEpisodeId = firstEpisodeId
-
-                /** Прибираємо знімки серій поточного сезону крім першої (вона лишається точкою відновлення) */
-                val updatedSnapshots = save.episodeSnapshots.filterKeys {
-                    !it.startsWith("$currentSeasonId/") || it == firstKey
-                }
-                episodeSnapshots.clear()
-                episodeSnapshots.putAll(updatedSnapshots)
-            }
-
-            ResetBottomSheet.ResetType.ALL -> {
-                saveManager.clearSave(currentStoryId)
-                finish()
-                return
-            }
-        }
-
-        /** Знаходимо першу сцену відповідної серії та перезавантажуємо її */
-        val firstScene = storyContent.seasons
-            .find { it.id == currentSeasonId }
-            ?.episodes?.find { it.id == currentEpisodeId }
-            ?.scenes?.firstOrNull() ?: return
-
-        dialogLog.clear()
-        saveProgress(firstScene.id)
-        displayScene(firstScene)
-    }
+    private fun findFirstSceneInEpisode(seasonId: String, episodeId: String) =
+        storyContent.seasons.find { it.id == seasonId }
+            ?.episodes?.find { it.id == episodeId }
+            ?.scenes?.firstOrNull()
 
     /**
      * Показує коротке сповіщення зверху екрана про бонуси від вибору.
@@ -668,15 +523,15 @@ class GameActivity : AppCompatActivity() {
      */
     private fun showChoiceResultToast(choice: Choice) {
         val parts = mutableListOf<String>()
-        choice.statChanges?.forEach         { (stat, v) -> if (v != 0) parts.add("$stat ${if (v > 0) "+$v" else "$v"}") }
+        choice.statChanges?.forEach { (stat, v) -> if (v != 0) parts.add("$stat ${if (v > 0) "+$v" else "$v"}") }
         choice.relationshipChanges?.forEach { (char, v) -> if (v != 0) parts.add("♥ $char ${if (v > 0) "+$v" else "$v"}") }
         choice.awardItem?.let { parts.add("Отримано: $it") }
 
         if (parts.isEmpty()) return
 
-        choiceResultTextView.text       = parts.joinToString("  •  ")
+        choiceResultTextView.text = parts.joinToString("  •  ")
         choiceResultTextView.visibility = View.VISIBLE
-        choiceResultTextView.alpha      = 1f
+        choiceResultTextView.alpha = 1f
 
         hideResultHandler.removeCallbacksAndMessages(null)
         hideResultHandler.postDelayed({
@@ -693,18 +548,16 @@ class GameActivity : AppCompatActivity() {
      * Якщо ні один вибір не має умови за статом — індикатор прихований.
      */
     private fun updateStatHint(choices: List<Choice>) {
-        val requiredStats = choices.mapNotNull { it.requiredStatName }.distinct()
+        val activeStats = choices.mapNotNull { it.requiredStatName }.distinct()
 
-        if (requiredStats.isEmpty()) {
+        if (activeStats.isEmpty()) {
             statHintTextView.visibility = View.GONE
             return
         }
 
-        /** Формуємо рядок виду "scout: 3  nature: 1" для всіх задіяних статів */
-        val hintsText = requiredStats.joinToString("   ") { stat ->
-            "$stat: ${session.getStatScore(stat)}"
+        statHintTextView.text = activeStats.joinToString(", ") { statName ->
+            "$statName: ${session.getStatScore(statName)}"
         }
-        statHintTextView.text       = hintsText
         statHintTextView.visibility = View.VISIBLE
     }
 
@@ -728,6 +581,7 @@ class GameActivity : AppCompatActivity() {
         buttonOpenLog.visibility = View.GONE
 
         val scrollView = findViewById<androidx.core.widget.NestedScrollView>(R.id.dialogLogScrollView)
+        scrollView.setOnClickListener { hideDialogLog() }
         scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
     }
 
@@ -735,5 +589,17 @@ class GameActivity : AppCompatActivity() {
     private fun hideDialogLog() {
         dialogLogOverlay.visibility = View.GONE
         buttonOpenLog.visibility = View.VISIBLE
+    }
+
+    /**
+     * Спільний метод для виходу з гри.
+     * Передає ID історії назад в MainActivity, щоб там автоматично відкрився діалог.
+     */
+    private fun exitGameWithResult() {
+        val resultIntent = android.content.Intent().apply {
+            putExtra(IntentKeys.STORY_ID, currentStoryId)
+        }
+        setResult(RESULT_OK, resultIntent)
+        finish()
     }
 }

@@ -1,30 +1,19 @@
 package com.example.novel.save
 
 /**
- * Дані збереження поточного проходження серії.
- * Використовується для автозбереження прогресу.
+ * Дані збереження прогресу гравця.
+ * Серіалізується в JSON через Gson та зберігається у SharedPreferences.
+ * currentSeasonNumber / currentEpisodeNumber — порядкові номери (з 1),
+ * потрібні виключно для відображення у кнопці "Продовжити" у головному меню.
+ * Маркер завершення: currentSeasonId == "FINISHED" означає,
+ * що гравець пройшов усю історію.
  */
 data class SaveData(
     val currentSeasonId: String,
     val currentEpisodeId: String,
     val currentSceneId: String,
-    val stats: Map<String, Int>,
-    val items: List<String>,
-    val relationships: Map<String, Int>,
-
-    /**
-     * Знімки стану гравця на початку кожної серії.
-     * Ключ: "$seasonId/$episodeId", значення: знімок статів/предметів/стосунків.
-     * Використовується для скидання серії або сезону без втрати прогресу попередніх відрізків.
-     */
-    val episodeSnapshots: Map<String, ProgressSnapshot> = emptyMap()
-)
-
-/**
- * Знімок стану гравця на певний момент проходження.
- * Зберігається автоматично перед початком кожної нової серії.
- */
-data class ProgressSnapshot(
+    val currentSeasonNumber: Int = 0,
+    val currentEpisodeNumber: Int = 0,
     val stats: Map<String, Int>,
     val items: List<String>,
     val relationships: Map<String, Int>
