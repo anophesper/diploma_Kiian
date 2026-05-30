@@ -102,13 +102,26 @@ class StoryAdapter(
         val btnRead = dialogView.findViewById<Button>(R.id.buttonDetailRead)
         val btnReset = dialogView.findViewById<Button>(R.id.buttonDetailReset)
         val btnStats = dialogView.findViewById<Button>(R.id.buttonDetailStats)
+        val tvProgress = dialogView.findViewById<TextView>(R.id.textViewDetailProgress)
 
-        /** Текст і стан кнопки читання */
-        btnRead.text = when {
-            save == null -> "Читати"
-            isFinished -> "Історію пройдено"
-            else -> "Продовжити (Сезон ${save.currentSeasonNumber}, Серія ${save.currentEpisodeNumber})"
+        /** Текст, стан кнопки та відображення поточного прогресу */
+        when {
+            save == null -> {
+                btnRead.text = "Читати"
+                tvProgress.visibility = View.GONE
+            }
+            isFinished -> {
+                btnRead.text = "Історію пройдено"
+                tvProgress.text = "Всі епізоди завершено"
+                tvProgress.visibility = View.VISIBLE
+            }
+            else -> {
+                btnRead.text = "Продовжити"
+                tvProgress.text = "Сезон ${save.currentSeasonNumber}, Серія ${save.currentEpisodeNumber}"
+                tvProgress.visibility = View.VISIBLE
+            }
         }
+
         btnRead.isEnabled = !isFinished
         btnRead.alpha = if (isFinished) 0.5f else 1.0f
 
