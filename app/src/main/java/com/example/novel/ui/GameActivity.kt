@@ -19,7 +19,9 @@ import com.example.novel.data.Choice
 import com.example.novel.data.DialogLogEntry
 import com.example.novel.data.PlayerSession
 import com.example.novel.data.Scene
-import com.example.novel.data.StoryCharacter
+import com.example.novel.data.Character
+import com.example.novel.data.Dialogue
+import com.example.novel.data.Item
 import com.example.novel.data.StoryContent
 import com.example.novel.data.StoryRepository
 import com.example.novel.utils.IntentKeys
@@ -35,53 +37,45 @@ import com.example.novel.save.SaveManager
  * - автозбереження прогресу та знімків стану для системи скидання
  */
 class GameActivity : AppCompatActivity() {
-    /** Фонове зображення сцени */
     private lateinit var backgroundImageView: ImageView
-    /** Спрайт персонажа */
+    private lateinit var backgroundOverlayImageView: ImageView
+    private lateinit var itemAwardOverlay: LinearLayout
+    private lateinit var imageViewAwardedItem: ImageView
+    private lateinit var textViewAwardedItemName: TextView
+    private lateinit var secretSceneTextView: TextView
+    private lateinit var episodeTitleOverlay: TextView
     private lateinit var characterImageView: ImageView
-    /** Ім'я персонажа */
     private lateinit var characterNameTextView: TextView
-    /** Текст діалогу */
     private lateinit var storyTextView: TextView
-    /** Контейнер для кнопок вибору */
     private lateinit var choicesContainer: LinearLayout
-    /** Невидима область натискання для переходу між репліками (верхня частина екрана) */
     private lateinit var viewTapTarget: View
-    /** Кнопка виходу в головне меню */
     private lateinit var exitToMenuButton: Button
-    /** Спливаюче сповіщення про бонуси після вибору */
     private lateinit var choiceResultTextView: TextView
-    /** Індикатор поточних статів коли є вибори з умовами */
     private lateinit var statHintTextView: TextView
-    /** Напівпрозорий оверлей із логом діалогу поточної серії */
     private lateinit var dialogLogOverlay: FrameLayout
-    /** Текстове поле всередині оверлею логу */
     private lateinit var textViewDialogLog: TextView
-    /** Кнопка відкриття логу (знизу зліва) */
     private lateinit var buttonOpenLog: Button
 
-    /** Репозиторій для завантаження JSON-вмісту історій */
     private lateinit var storyRepository: StoryRepository
-    /** Менеджер збережень (SharedPreferences) */
     private lateinit var saveManager: SaveManager
-    /** ID поточної історії */
     private lateinit var currentStoryId: String
-    /** Повний вміст поточної історії */
     private lateinit var storyContent: StoryContent
-    /** ID поточного сезону */
+
     private var currentSeasonId: String = ""
-    /** ID поточної серії */
     private var currentEpisodeId: String = ""
-    /** Поточна відображувана сцена */
+
     private var currentScene: Scene? = null
-    /** Індекс поточної репліки в діалозі сцени */
-    private var currentLineIndex = 0
-    /** Стан гравця: стати, предмети, стосунки */
+    private var currentDialogueIndex: Int = 0
+    private var currentLineIndex: Int = 0
+
     private val session = PlayerSession()
-    /** Лог реплік та виборів поточної серії */
     private val dialogLog = mutableListOf<DialogLogEntry>()
-    /** Handler для автоматичного приховування сповіщення після вибору */
+    private var lastBackgroundName: String = ""
+
     private val hideResultHandler = Handler(Looper.getMainLooper())
+    private val hideSecretHandler = Handler(Looper.getMainLooper())
+    private val hideItemHandler = Handler(Looper.getMainLooper())
+    private val hideEpisodeTitleHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,6 +92,12 @@ class GameActivity : AppCompatActivity() {
      */
     private fun initializeViews() {
         backgroundImageView = findViewById(R.id.imageViewBackground)
+        backgroundOverlayImageView = findViewById(R.id.imageViewBackgroundOverlay)
+        itemAwardOverlay = findViewById(R.id.itemAwardOverlay)
+        imageViewAwardedItem = findViewById(R.id.imageViewAwardedItem)
+        textViewAwardedItemName = findViewById(R.id.textViewAwardedItemName)
+        secretSceneTextView = findViewById(R.id.textViewSecretScene)
+        episodeTitleOverlay = findViewById(R.id.textViewEpisodeTitle)
         characterImageView = findViewById(R.id.imageViewCharacter)
         characterNameTextView = findViewById(R.id.textViewCharacterName)
         storyTextView = findViewById(R.id.textViewStoryText)
@@ -159,10 +159,12 @@ class GameActivity : AppCompatActivity() {
     private fun startFromBeginning() {
         val firstSeason  = storyContent.seasons.firstOrNull() ?: return finishWithError()
         val firstEpisode = firstSeason.episodes.firstOrNull() ?: return finishWithError()
-        val firstScene   = firstEpisode.scenes.firstOrNull() ?: return finishWithError()
         currentSeasonId  = firstSeason.id
         currentEpisodeId = firstEpisode.id
-        displayScene(firstScene)
+        showEpisodeTitle(firstEpisode.title) {
+            val firstScene = firstEpisode.scenes.firstOrNull() ?: return@showEpisodeTitle finishWithError()
+            displayScene(firstScene)
+        }
     }
 
     /**
@@ -193,160 +195,195 @@ class GameActivity : AppCompatActivity() {
      */
     private fun displayScene(scene: Scene) {
         currentScene = scene
+        currentDialogueIndex = 0
         currentLineIndex = 0
         choicesContainer.removeAllViews()
         statHintTextView.visibility = View.GONE
 
         updateBackground(scene.backgroundImageName)
+        displayCurrentDialogue()
+    }
+
+    /**
+     * Відображає поточний Dialogue (currentDialogueIndex).
+     * Якщо lines порожній — одразу обробляємо choices цього Dialogue.
+     */
+    private fun displayCurrentDialogue() {
+        val scene = currentScene ?: return
+        val dialogue = scene.dialogues.getOrNull(currentDialogueIndex) ?: return handleSceneEnd()
+
+        choicesContainer.removeAllViews()
+
+        if (dialogue.lines.isEmpty()) {
+            // Немає рядків — одразу до choices або до наступного Dialogue
+            handleDialogueEnd(dialogue)
+            return
+        }
+
         showCurrentLine()
 
-        if (scene.dialogue.size <= 1 && scene.choices.isNotEmpty()) {
-            showChoices(scene)
+        // Якщо рядок один і є choices — відразу показати вибори
+        if (dialogue.lines.size == 1 && dialogue.choices.isNotEmpty()) {
+            showChoices(dialogue)
         }
     }
 
     /** Оновлює фонове зображення сцени. Якщо drawable не знайдено — ставить чорний фон. */
     @SuppressLint("DiscouragedApi")
     private fun updateBackground(imageName: String) {
-        val imageId = resources.getIdentifier( imageName, "drawable", packageName)
+        if (imageName == lastBackgroundName) return
+        lastBackgroundName = imageName
 
-        if (imageId != 0) backgroundImageView.setImageResource(imageId)
-        else backgroundImageView.setImageResource(android.R.color.background_dark)
+        val imageId = resources.getIdentifier(imageName, "drawable", packageName)
+        val newRes = if (imageId != 0) imageId else android.R.color.background_dark
+
+        backgroundOverlayImageView.setImageResource(newRes)
+        backgroundOverlayImageView.alpha = 0f
+        backgroundOverlayImageView.animate().alpha(1f).setDuration(300).withEndAction {
+            backgroundImageView.setImageResource(newRes)
+            backgroundOverlayImageView.alpha = 0f
+        }.start()
     }
 
     /**
-     * Відображає поточну репліку за індексом currentLineIndex.
-     * Додає запис до dialogLog для подальшого перегляду в лозі.
-     *
-     * Три варіанти:
-     * 1. characterId == null → авторський текст (нарратор), спрайти приховані
-     * 2. Персонаж знайдений у storySettings → показуємо спрайт і ім'я з даних
-     * 3. Персонаж не знайдений → показуємо резервне ім'я з репліки, спрайт прихований
+     * Відображає поточний рядок (currentLineIndex) у поточному Dialogue.
+     * characterId == null → нарратор, спрайт схований.
      */
     private fun showCurrentLine() {
         val scene = currentScene ?: return
-        if (scene.dialogue.isEmpty() || currentLineIndex >= scene.dialogue.size) return
+        val dialogue = scene.dialogues.getOrNull(currentDialogueIndex) ?: return
+        val line = dialogue.lines.getOrNull(currentLineIndex) ?: return
 
-        val line = scene.dialogue[currentLineIndex]
         storyTextView.text = line.text
 
-        val speakerName = resolveSpeakerName(line.characterId, line.characterName)
+        val speakerName = if (line.characterId == null) "Автор"
+        else storyContent.storySettings.characters.find { it.id == line.characterId }?.name
+            ?: line.characterId
+
         dialogLog.add(DialogLogEntry.Line(speakerName, line.text))
 
         if (line.characterId == null) {
             characterNameTextView.visibility = View.GONE
-            hideCharacters()
+            hideCharacter()
             return
         }
 
         val character = storyContent.storySettings.characters.find { it.id == line.characterId }
-        if (character != null) {
-            showCharacter(character)
-        } else {
-            characterNameTextView.text = line.characterName ?: line.characterId
+        if (character != null) showCharacter(character)
+        else {
+            characterNameTextView.text = line.characterId
             characterNameTextView.visibility = View.VISIBLE
-            hideCharacters()
+            hideCharacter()
         }
-    }
-
-    /**
-     * Визначає ім'я спікера для запису у лог.
-     */
-    private fun resolveSpeakerName(characterId: String?, fallback: String?): String {
-        if (characterId == null) return "Автор"
-        return storyContent.storySettings.characters.find { it.id == characterId }?.name
-            ?: fallback ?: characterId
     }
 
     /** Відображає персонажа і його спрайт. MC — справа, всі інші — зліва. */
     @SuppressLint("DiscouragedApi")
-    private fun showCharacter(character: StoryCharacter) {
+    private fun showCharacter(character: Character) {
         characterNameTextView.visibility = View.VISIBLE
         characterNameTextView.text = character.name
 
-        val spriteId = resources.getIdentifier(
-            character.imageName,
-            "drawable",
-            packageName
-        )
-
-        if (spriteId != 0) {
-            characterImageView.setImageResource(spriteId)
-        }
+        val spriteId = resources.getIdentifier(character.imageName, "drawable", packageName)
+        if (spriteId != 0) characterImageView.setImageResource(spriteId)
 
         characterImageView.visibility = View.VISIBLE
         val params = characterImageView.layoutParams as ConstraintLayout.LayoutParams
         params.horizontalBias = if (character.type == CharacterType.MC) 1.0f else 0.0f
-
         characterImageView.layoutParams = params
     }
 
     /**
      * Приховує всі спрайти персонажів.
      */
-    private fun hideCharacters() {
+    private fun hideCharacter() {
         characterImageView.visibility = View.GONE
     }
 
     /**
-     * Переходить до наступної репліки діалогу.
-     * Якщо активні кнопки вибору — блокує гортання.
-     * Після останньої репліки показує варіанти вибору або обробляє кінець серії.
+     * Тап гравця:
+     * 1. Якщо є активні choices — нічого (гравець має натиснути кнопку)
+     * 2. Якщо є ще рядки в поточному Dialogue — наступний рядок
+     * 3. Якщо рядки скінчились — обробляємо кінець Dialogue
      */
     private fun advanceDialogue() {
         val scene = currentScene ?: return
         if (choicesContainer.childCount > 0) return
 
-        if (currentLineIndex < scene.dialogue.lastIndex) {
+        val dialogue = scene.dialogues.getOrNull(currentDialogueIndex) ?: return
+
+        if (currentLineIndex < dialogue.lines.lastIndex) {
             currentLineIndex++
             showCurrentLine()
 
-            if (currentLineIndex == scene.dialogue.lastIndex  && scene.choices.isNotEmpty()) {
-                val immediateRouteChoice = scene.choices.find { it.text.isEmpty() && it.conditionalRoutes != null }
-                if (immediateRouteChoice != null) {
-                    processChoice(immediateRouteChoice)
-                    return
-                }
-                showChoices(scene)
+            // Останній рядок і є choices — показати
+            if (currentLineIndex == dialogue.lines.lastIndex && dialogue.choices.isNotEmpty()) {
+                val autoChoice = dialogue.choices.find { it.text.isEmpty() && it.conditionalRoute != null }
+                if (autoChoice != null) { processChoice(autoChoice); return }
+                showChoices(dialogue)
             }
-        } else if (scene.choices.isEmpty()) {
-            handleEpisodeEnd()
         } else {
-            val automaticChoice = scene.choices.find { it.text.isEmpty() }
-            if (automaticChoice != null) {
-                processChoice(automaticChoice)
-            }
+            handleDialogueEnd(dialogue)
         }
+    }
+
+    /**
+     * Обробляє кінець Dialogue:
+     * - Є choices з текстом → показуємо їх
+     * - Є автоматичний choice (text == "") → виконуємо одразу
+     * - Немає choices → переходимо до наступного Dialogue або завершуємо сцену
+     */
+    private fun handleDialogueEnd(dialogue: Dialogue) {
+        when {
+            dialogue.choices.any { it.text.isNotEmpty() } -> showChoices(dialogue)
+            dialogue.choices.any { it.text.isEmpty() } -> processChoice(dialogue.choices.first { it.text.isEmpty() })
+            else -> advanceToNextDialogue()
+        }
+    }
+
+    /** Переходить до наступного Dialogue або завершує сцену */
+    private fun advanceToNextDialogue() {
+        val scene = currentScene ?: return
+        val nextIndex = currentDialogueIndex + 1
+        if (nextIndex < scene.dialogues.size) {
+            currentDialogueIndex = nextIndex
+            currentLineIndex = 0
+            displayCurrentDialogue()
+        } else {
+            handleSceneEnd()
+        }
+    }
+
+    /**
+     * Кінець останнього Dialogue в Scene.
+     * Якщо choices в сцені немає взагалі — завершуємо серію.
+     */
+    private fun handleSceneEnd() {
+        handleEpisodeEnd()
     }
 
     /**
      * Відображає кнопки вибору поточної сцени та оновлює індикатор статів.
      */
-    private fun showChoices(scene: Scene) {
+    private fun showChoices(dialogue: Dialogue) {
         choicesContainer.removeAllViews()
-        val visibleChoices = scene.choices.filter { it.text.isNotEmpty() }
-        if (visibleChoices.isEmpty()) return
+        val visible = dialogue.choices.filter { it.text.isNotEmpty() }
+        if (visible.isEmpty()) return
 
-        updateStatHint(scene.choices)
-        scene.choices.forEach { choicesContainer.addView(createChoiceButton(it)) }
+        updateStatHint(dialogue.choices)
+        visible.forEach { choicesContainer.addView(createChoiceButton(it)) }
     }
 
     /** Створює кнопку вибору з урахуванням доступності. */
     private fun createChoiceButton(choice: Choice): Button {
-        val isAvailable = isChoiceAvailable(choice)
-
+        val available = isChoiceAvailable(choice)
         return Button(this).apply {
-            text = buildChoiceText(choice, isAvailable)
+            text = buildChoiceText(choice, available)
             layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    setMargins(0, 8, 0, 8)
-                }
-
-            /** Показуємо всі варіанти, але недоступні затінюємо — щоб гравець бачив усі гілки */
-            isEnabled = isAvailable
-            alpha = if (isAvailable) 1.0f else 0.5f
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 8, 0, 8) }
+            isEnabled = available
+            alpha = if (available) 1.0f else 0.5f
             setOnClickListener { processChoice(choice) }
         }
     }
@@ -355,23 +392,29 @@ class GameActivity : AppCompatActivity() {
      * Перевіряє доступність вибору за умовами статів та наявності предметів.
      */
     private fun isChoiceAvailable(choice: Choice): Boolean {
-        val isStatConditionMet =
-            choice.requiredStatName == null ||
-                    session.getStatScore(choice.requiredStatName
-                    ) >= (choice.requiredStatValue ?: 0)
-
-        val isItemConditionMet = choice.requiredItem == null || session.hasItem(choice.requiredItem)
-        return isStatConditionMet && isItemConditionMet
+        val statOk = choice.requiredStatId == null ||
+                session.getStatScore(choice.requiredStatId) >= (choice.requiredStatValue ?: 0)
+        val itemOk = choice.requiredItemId == null || session.hasItem(choice.requiredItemId)
+        return statOk && itemOk
     }
 
     /**
-     * Формує текст кнопки. Для недоступних варіантів додає підказку з умовою.
+     * Текст кнопки: для недоступних додає підказку з умовою.
+     * Назва стату береться з displayName (читабельна українська назва).
      */
-    private fun buildChoiceText(choice: Choice, isAvailable: Boolean): String {
-        if (isAvailable) return choice.text
+    private fun buildChoiceText(choice: Choice, available: Boolean): String {
+        if (available) return choice.text
         val suffix = buildString {
-            if (choice.requiredStatName != null) append(" [Потрібно: ${choice.requiredStatName} ${choice.requiredStatValue}]")
-            if (choice.requiredItem != null) append(" [Потрібен предмет: ${choice.requiredItem}]")
+            if (choice.requiredStatId != null) {
+                val displayName = storyContent.storySettings.stats
+                    .find { it.id == choice.requiredStatId }?.displayName ?: choice.requiredStatId
+                append(" [Потрібно: $displayName ${choice.requiredStatValue}]")
+            }
+            if (choice.requiredItemId != null) {
+                val displayName = storyContent.storySettings.items
+                    .find { it.id == choice.requiredItemId }?.displayName ?: choice.requiredItemId
+                append(" [Потрібен: $displayName]")
+            }
         }
         return choice.text + suffix
     }
@@ -384,38 +427,88 @@ class GameActivity : AppCompatActivity() {
     private fun processChoice(choice: Choice) {
         choice.statChanges?.let { session.applyStatChanges(it) }
         choice.relationshipChanges?.let { session.applyRelationshipChanges(it) }
-        choice.awardItem?.let { session.addItem(it) }
+        choice.awardItemId?.let { itemId ->
+            session.addItem(itemId)
+            val item = storyContent.storySettings.items.find { it.id == itemId }
+            showItemAwardPopup(item)
+        }
 
         if (choice.text.isNotEmpty()) {
             showChoiceResultToast(choice)
             dialogLog.add(DialogLogEntry.PlayerChoice(choice.text))
         }
 
-        val targetSceneId = resolveTargetScene(choice)
-        saveProgress(targetSceneId)
-        navigateToScene(targetSceneId)
+        choicesContainer.removeAllViews()
+
+        when {
+            // Перехід до іншого Dialogue в тій самій сцені
+            choice.nextDialogueIndex != null -> {
+                currentDialogueIndex = choice.nextDialogueIndex
+                currentLineIndex = 0
+                displayCurrentDialogue()
+            }
+
+            // Динамічний маршрут (фінали)
+            choice.conditionalRoute != null -> {
+                val targetSceneId = resolveTargetScene(choice)
+                saveProgress(targetSceneId)
+                navigateToScene(targetSceneId, isConditional = true)
+            }
+
+            // Перехід до іншої сцени
+            choice.nextSceneId != null -> {
+                saveProgress(choice.nextSceneId)
+                navigateToScene(choice.nextSceneId)
+            }
+
+            // Нічого не задано — авто-перехід до наступного Dialogue
+            else -> advanceToNextDialogue()
+        }
     }
 
     /**
      * Визначає ID наступної сцени: через умовні маршрути або фіксований nextSceneId.
      */
     private fun resolveTargetScene(choice: Choice): String {
-        val routes = choice.conditionalRoutes ?: return choice.nextSceneId
-
-        return if (routes.checkOnly != null) {
+        val routes = choice.conditionalRoute ?: return choice.nextSceneId ?: ""
+        return if (routes.checkOnly != null)
             session.calculateCompanionScene(routes, storyContent.storySettings, routes.checkOnly)
-        } else {
+        else
             session.calculateTargetScene(routes, storyContent.storySettings)
-        }
     }
 
     /**
-     * Переходить до сцени за її ID у межах поточної серії.
+     * Знаходить сцену за id та відображає її.
+     * Перед відображенням перевіряє SceneCondition — якщо умова не виконана,
+     * переходить до наступної сцени в списку серії.
+     *
+     * isConditional: чи переходимо через conditionalRoute (тоді без банера "Шлях")
      */
-    private fun navigateToScene(sceneId: String) {
+    private fun navigateToScene(sceneId: String, isConditional: Boolean = false) {
         val scene = findScene(currentSeasonId, currentEpisodeId, sceneId)
-        if (scene != null) displayScene(scene)
-        else Toast.makeText(this, "Помилка: сцену $sceneId не знайдено", Toast.LENGTH_SHORT).show()
+        if (scene == null) {
+            Toast.makeText(this, "Помилка: сцену '$sceneId' не знайдено", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val condition = scene.condition
+        if (condition != null) {
+            val currentScore = session.getStatScore(condition.statId)
+            if (currentScore < condition.minScore) {
+                // Умова не виконана — пропускаємо сцену, беремо наступну в списку
+                val nextScene = findNextSceneInEpisode(currentSeasonId, currentEpisodeId, sceneId)
+                if (nextScene != null) navigateToScene(nextScene.id, isConditional)
+                else handleEpisodeEnd()
+                return
+            } else {
+                // Умова виконана — показуємо банер
+                val statDisplayName = storyContent.storySettings.stats
+                    .find { it.id == condition.statId }?.displayName ?: condition.statId
+                showSecretSceneNotification("✦ Шлях $statDisplayName")
+            }
+        }
+
+        displayScene(scene)
     }
 
     /**
@@ -426,17 +519,16 @@ class GameActivity : AppCompatActivity() {
      */
     private fun handleEpisodeEnd() {
         val currentSeason = storyContent.seasons.find { it.id == currentSeasonId } ?: return
-        val currentEpisodeIndex = currentSeason.episodes.indexOfFirst { it.id == currentEpisodeId }
+        val episodeIndex = currentSeason.episodes.indexOfFirst { it.id == currentEpisodeId }
 
-        // Налаштовуємо результат для повернення в головне меню
         val resultIntent = android.content.Intent().apply {
             putExtra(IntentKeys.STORY_ID, currentStoryId)
         }
         setResult(RESULT_OK, resultIntent)
 
-        /** Є наступна серія в поточному сезоні */
-        if (currentEpisodeIndex in 0 until currentSeason.episodes.lastIndex) {
-            val nextEpisode = currentSeason.episodes[currentEpisodeIndex + 1]
+        // Є наступна серія в цьому сезоні
+        if (episodeIndex in 0 until currentSeason.episodes.lastIndex) {
+            val nextEpisode = currentSeason.episodes[episodeIndex + 1]
             currentEpisodeId = nextEpisode.id
             nextEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
             Toast.makeText(this, "Серію завершено! Прогрес збережено.", Toast.LENGTH_SHORT).show()
@@ -444,25 +536,23 @@ class GameActivity : AppCompatActivity() {
             return
         }
 
-        val currentSeasonIndex = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
+        val seasonIndex = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
 
-        /** Є наступний сезон */
-        if (currentSeasonIndex in 0 until storyContent.seasons.lastIndex) {
-            val nextSeason = storyContent.seasons[currentSeasonIndex + 1]
+        // Є наступний сезон
+        if (seasonIndex in 0 until storyContent.seasons.lastIndex) {
+            val nextSeason = storyContent.seasons[seasonIndex + 1]
             val firstEpisode = nextSeason.episodes.firstOrNull()
             currentSeasonId = nextSeason.id
-
             if (firstEpisode != null) {
                 currentEpisodeId = firstEpisode.id
                 firstEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
             }
-
-            Toast.makeText(this, "Сезон завершено! Перехід до нового сезону.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Сезон завершено!", Toast.LENGTH_SHORT).show()
             exitGameWithResult()
             return
         }
 
-        /** Гравець пройшов усю історію */
+        // Кінець всієї історії
         saveManager.saveGame(
             currentStoryId,
             SaveData(
@@ -474,7 +564,6 @@ class GameActivity : AppCompatActivity() {
                 relationships = session.getAllRelationships()
             )
         )
-
         Toast.makeText(this, "Вітаємо! Ви повністю пройшли історію!", Toast.LENGTH_LONG).show()
         exitGameWithResult()
     }
@@ -516,16 +605,57 @@ class GameActivity : AppCompatActivity() {
             ?.scenes?.firstOrNull()
 
     /**
-     * Показує коротке сповіщення зверху екрана про бонуси від вибору.
-     * Автоматично зникає через 2 секунди з плавним fade-out.
-     * Не показується якщо вибір не дав жодних змін.
+     * Повертає наступну сцену після заданої у списку серії (для пропуску умовних сцен).
+     */
+    private fun findNextSceneInEpisode(seasonId: String, episodeId: String, currentSceneId: String): Scene? {
+        val scenes = storyContent.seasons.find { it.id == seasonId }
+            ?.episodes?.find { it.id == episodeId }?.scenes ?: return null
+        val index = scenes.indexOfFirst { it.id == currentSceneId }
+        return if (index in 0 until scenes.lastIndex) scenes[index + 1] else null
+    }
+
+    /**
+     * Показує заставку з назвою серії по центру екрана.
+     * Після тапу або через 3 секунди викликає onDismiss.
+     */
+    private fun showEpisodeTitle(title: String, onDismiss: () -> Unit) {
+        episodeTitleOverlay.text = title
+        episodeTitleOverlay.visibility = View.VISIBLE
+        episodeTitleOverlay.alpha = 0f
+        episodeTitleOverlay.animate().alpha(1f).setDuration(400).start()
+
+        val dismiss = {
+            episodeTitleOverlay.animate().alpha(0f).setDuration(300).withEndAction {
+                episodeTitleOverlay.visibility = View.GONE
+                onDismiss()
+            }.start()
+        }
+
+        // Тап ховає заставку і продовжує
+        episodeTitleOverlay.setOnClickListener { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
+        viewTapTarget.setOnClickListener     { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
+
+        hideEpisodeTitleHandler.postDelayed({ dismiss() }, 3000)
+    }
+
+    /**
+     * Toast зі змінами статів / стосунків після вибору.
+     * Відображає displayName статів (українська назва).
      */
     private fun showChoiceResultToast(choice: Choice) {
         val parts = mutableListOf<String>()
-        choice.statChanges?.forEach { (stat, v) -> if (v != 0) parts.add("$stat ${if (v > 0) "+$v" else "$v"}") }
-        choice.relationshipChanges?.forEach { (char, v) -> if (v != 0) parts.add("♥ $char ${if (v > 0) "+$v" else "$v"}") }
-        choice.awardItem?.let { parts.add("Отримано: $it") }
-
+        choice.statChanges?.forEach { (statId, v) ->
+            if (v != 0) {
+                val name = storyContent.storySettings.stats.find { it.id == statId }?.displayName ?: statId
+                parts.add("$name ${if (v > 0) "+$v" else "$v"}")
+            }
+        }
+        choice.relationshipChanges?.forEach { (charId, v) ->
+            if (v != 0) {
+                val name = storyContent.storySettings.characters.find { it.id == charId }?.name ?: charId
+                parts.add("♥ $name ${if (v > 0) "+$v" else "$v"}")
+            }
+        }
         if (parts.isEmpty()) return
 
         choiceResultTextView.text = parts.joinToString("  •  ")
@@ -534,28 +664,66 @@ class GameActivity : AppCompatActivity() {
 
         hideResultHandler.removeCallbacksAndMessages(null)
         hideResultHandler.postDelayed({
-            choiceResultTextView.animate()
-                .alpha(0f).setDuration(400)
-                .withEndAction { choiceResultTextView.visibility = View.GONE }
-                .start()
+            choiceResultTextView.animate().alpha(0f).setDuration(400)
+                .withEndAction { choiceResultTextView.visibility = View.GONE }.start()
         }, 2000)
     }
 
     /**
-     * Оновлює індикатор статів у правому верхньому куті текстового блоку.
-     * Показує назву та поточний бал для кожного стату, який фігурує в умовах виборів.
-     * Якщо ні один вибір не має умови за статом — індикатор прихований.
+     * Popup з зображенням отриманого предмету.
+     * Шукає drawable "item_{item.imageName}". Текст — item.displayName (українська).
      */
-    private fun updateStatHint(choices: List<Choice>) {
-        val activeStats = choices.mapNotNull { it.requiredStatName }.distinct()
-
-        if (activeStats.isEmpty()) {
-            statHintTextView.visibility = View.GONE
-            return
+    @SuppressLint("DiscouragedApi")
+    private fun showItemAwardPopup(item: Item?) {
+        if (item != null) {
+            val imageId = resources.getIdentifier("item_${item.imageName}", "drawable", packageName)
+            if (imageId != 0) {
+                imageViewAwardedItem.setImageResource(imageId)
+                imageViewAwardedItem.visibility = View.VISIBLE
+            } else {
+                imageViewAwardedItem.visibility = View.GONE
+            }
+            textViewAwardedItemName.text = "✦ Отримано: ${item.displayName}"
+        } else {
+            imageViewAwardedItem.visibility = View.GONE
+            textViewAwardedItemName.text = "✦ Отримано предмет"
         }
 
-        statHintTextView.text = activeStats.joinToString(", ") { statName ->
-            "$statName: ${session.getStatScore(statName)}"
+        itemAwardOverlay.visibility = View.VISIBLE
+        itemAwardOverlay.alpha = 0f
+        itemAwardOverlay.animate().alpha(1f).setDuration(250).start()
+
+        hideItemHandler.removeCallbacksAndMessages(null)
+        hideItemHandler.postDelayed({
+            itemAwardOverlay.animate().alpha(0f).setDuration(400)
+                .withEndAction { itemAwardOverlay.visibility = View.GONE }.start()
+        }, 2500)
+    }
+
+    /** Банер "Шлях {назва стату}" при активації умовної сцени */
+    private fun showSecretSceneNotification(text: String = "✦ Таємна сцена") {
+        secretSceneTextView.text = text
+        secretSceneTextView.visibility = View.VISIBLE
+        secretSceneTextView.alpha = 1f
+
+        hideSecretHandler.removeCallbacksAndMessages(null)
+        hideSecretHandler.postDelayed({
+            secretSceneTextView.animate().alpha(0f).setDuration(400)
+                .withEndAction { secretSceneTextView.visibility = View.GONE }.start()
+        }, 2500)
+    }
+
+    /**
+     * Індикатор статів коли є вибори з умовою.
+     * Показує displayName та поточний бал.
+     */
+    private fun updateStatHint(choices: List<Choice>) {
+        val activeStatIds = choices.mapNotNull { it.requiredStatId }.distinct()
+        if (activeStatIds.isEmpty()) { statHintTextView.visibility = View.GONE; return }
+
+        statHintTextView.text = activeStatIds.joinToString(", ") { statId ->
+            val name = storyContent.storySettings.stats.find { it.id == statId }?.displayName ?: statId
+            "$name: ${session.getStatScore(statId)}"
         }
         statHintTextView.visibility = View.VISIBLE
     }

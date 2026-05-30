@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.example.novel.R
+import com.example.novel.data.CharacterType
 import com.example.novel.data.Story
 import com.example.novel.data.StoryRepository
 import com.example.novel.save.SaveData
@@ -147,64 +148,50 @@ class StoryAdapter(
         dialog.show()
     }
 
-    /**
-     * Показує вікно з поточними статами, предметами та стосунками гравця.
-     */
+    /** Вікно поточних статів, предметів та стосунків гравця. */
     private fun showStatsDialog(context: Context, save: SaveData, storyId: String) {
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_stats, null)
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        // Завантажуємо повні налаштування історії, щоб знайти базові стати та персонажів
-        val storyRepository = StoryRepository(context)
-        val storyContent = storyRepository.loadStoryContent(storyId)
-        val settings = storyContent?.storySettings
-
-        // Складаємо список ID усіх зареєстрованих персонажів
-        val characterIds = settings?.characters?.map { it.id } ?: emptyList()
-
-        // Усі ключі з passingScores, які не є персонажами, вважаються загальними статами (напр. "природа", "скаут")
-        val allPossibleStats = settings?.passingScores?.keys?.filter { it !in characterIds } ?: emptyList()
+        val settings = StoryRepository(context).loadStoryContent(storyId)?.storySettings
 
         val text = buildString {
-            // 1. Виведення ігрових статів
+            // 1. Стати
             appendLine("Стати:")
-            if (allPossibleStats.isNotEmpty()) {
-                allPossibleStats.forEach { stat ->
-                    val currentScore = save.stats[stat] ?: 0
-                    appendLine("  $stat: $currentScore")
+            val statsList = settings?.stats
+            if (!statsList.isNullOrEmpty()) {
+                statsList.forEach { stat ->
+                    val score = save.stats[stat.id] ?: 0
+                    appendLine("  ${stat.displayName}: $score")
                 }
             } else {
-                // Резервний варіант, якщо JSON не завантажився
-                if (save.stats.isNotEmpty()) {
-                    save.stats.forEach { (k, v) -> appendLine("  $k: $v") }
-                } else {
-                    appendLine("  Немає доступних статів")
-                }
+                if (save.stats.isNotEmpty()) save.stats.forEach { (k, v) -> appendLine("  $k: $v") }
+                else appendLine("  Немає доступних статів")
             }
 
-            // 2. Виведення інвентарю предметів
+            // 2. Предмети
             appendLine("\nПредмети:")
             if (save.items.isNotEmpty()) {
-                save.items.forEach { appendLine("  • $it") }
+                save.items.forEach { itemId ->
+                    val displayName = settings?.items?.find { it.id == itemId }?.displayName ?: itemId
+                    appendLine("  • $displayName")
+                }
             } else {
                 appendLine("  Немає")
             }
 
-            // 3. Виведення рівнів стосунків з компаньйонами/NPC
+            // 3. Стосунки
             appendLine("\nСтосунки:")
-            if (settings?.characters != null && settings.characters.isNotEmpty()) {
-                settings.characters.forEach { character ->
-                    val currentRelationship = save.relationships[character.id] ?: 0
-                    appendLine("  ${character.name}: $currentRelationship")
+            val nonMcCharacters = settings?.characters?.filter { it.type != CharacterType.MC }
+            if (!nonMcCharacters.isNullOrEmpty()) {
+                nonMcCharacters.forEach { character ->
+                    val score = save.relationships[character.id] ?: 0
+                    appendLine("  ${character.name}: $score")
                 }
             } else {
-                // Резервний варіант
-                if (save.relationships.isNotEmpty()) {
-                    save.relationships.forEach { (k, v) -> appendLine("  $k: $v") }
-                } else {
-                    appendLine("  Знайомств ще не відбулося")
-                }
+                if (save.relationships.isNotEmpty()) save.relationships.forEach { (k, v) -> appendLine("  $k: $v") }
+                else appendLine("  Знайомств ще не відбулося")
             }
         }.trimEnd()
 

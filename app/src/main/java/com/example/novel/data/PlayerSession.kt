@@ -41,38 +41,39 @@ class PlayerSession {
     }
 
     /**
-     * Обчислює ідентифікатор наступної сцени на основі поточних балів гравця та порогів історії
-     * Реалізує логіку пріоритету лідера, драматичної нічиєї (балансу) та дефолтного результату
+     * Обчислює id наступної сцени на основі поточних балів і порогів статів.
+     *
+     * Логіка:
+     * 1. Збираємо стати що досягли passingScore → "кваліфіковані"
+     * 2. Жоден не досяг → defaultSceneId
+     * 3. Один досяг → "{prefix}{statId}"
+     * 4. Кілька → беремо з найбільшим балом
+     * 5. Нічия → balanceSceneId (якщо hasBalanceEnding) або lastChangedStat
      */
     fun calculateTargetScene(routes: ConditionalRoute, settings: StorySettings): String {
-        /** Відбираємо тільки ті стати, які набрали необхідну кількість балів для проходу */
-        val qualifiedStats = stats.filter { (statName, score) ->
-            score >= (settings.passingScores[statName] ?: 0)
+        val passingMap = settings.stats.associate { it.id to it.passingScore }
+
+        val qualifiedStats = stats.filter { (statId, score) ->
+            score >= (passingMap[statId] ?: Int.MAX_VALUE)
         }
 
         return when {
-            /** Випадок 1: Жоден стат не подолав поріг */
             qualifiedStats.isEmpty() -> routes.defaultSceneId
 
-            /** Випадок 2: Тільки один стат виявився успішним */
             qualifiedStats.size == 1 -> "${routes.prefix}${qualifiedStats.keys.first()}"
 
-            /** Випадок 3: Конкуренція кількох успішних статів */
             else -> {
                 val maxScore = qualifiedStats.maxOf { it.value }
                 val leaders = qualifiedStats.filter { it.value == maxScore }
 
                 if (leaders.size == 1) {
-                    /** Є один чіткий лідер за кількістю балів */
                     "${routes.prefix}${leaders.keys.first()}"
                 } else {
-                    /** Випадок 4: Нічия між лідерами. Перевірка наявності фіналу балансу */
                     if (settings.hasBalanceEnding && routes.balanceSceneId != null) {
                         routes.balanceSceneId
                     } else {
-                        /** Якщо баланс не передбачено, перемагає той стат, який змінився останнім */
-                        val finalStat =
-                            if (leaders.containsKey(lastChangedStat)) lastChangedStat else leaders.keys.first()
+                        val finalStat = if (leaders.containsKey(lastChangedStat))
+                            lastChangedStat else leaders.keys.first()
                         "${routes.prefix}$finalStat"
                     }
                 }
@@ -81,18 +82,13 @@ class PlayerSession {
     }
 
     /**
-     * Обчислює наступну сцену на основі рівня стосунків з конкретним компаньйоном.
-     * Ігнорує поточні стати гравця.
+     * Обчислює наступну сцену на основі рівня стосунків із конкретним компаньйоном.
      */
     fun calculateCompanionScene(routes: ConditionalRoute, settings: StorySettings, companionId: String): String {
         val currentScore = getRelationshipScore(companionId)
-        val requiredThreshold = settings.passingScores[companionId] ?: 0
-
-        return if (currentScore >= requiredThreshold) {
-            "${routes.prefix}$companionId"
-        } else {
-            routes.defaultSceneId
-        }
+        val required = settings.stats.find { it.id == companionId }?.passingScore ?: 0
+        return if (currentScore >= required) "${routes.prefix}$companionId"
+        else routes.defaultSceneId
     }
 
     /**
