@@ -8,7 +8,6 @@
     android:layout_height="match_parent"
     tools:context=".ui.GameActivity">
 
-    <!-- Фон сцени (нижній шар — поточний) -->
     <ImageView
         android:id="@+id/imageViewBackground"
         android:layout_width="0dp"
@@ -20,7 +19,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Фон сцени (верхній шар — для плавного переходу) -->
     <ImageView
         android:id="@+id/imageViewBackgroundOverlay"
         android:layout_width="0dp"
@@ -33,7 +31,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Спрайт персонажа -->
     <ImageView
         android:id="@+id/imageViewCharacter"
         android:layout_width="wrap_content"
@@ -48,7 +45,6 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintVertical_bias="1.0" />
 
-    <!-- Невидима область натискання поверх сцени -->
     <View
         android:id="@+id/viewTapTarget"
         android:layout_width="0dp"
@@ -62,7 +58,6 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="SpeakableTextPresentCheck" />
 
-    <!-- Текстовий блок: піднятий від низу, не торкається країв -->
     <LinearLayout
         android:id="@+id/textContainer"
         android:layout_width="0dp"
@@ -70,7 +65,7 @@
         android:layout_marginStart="30dp"
         android:layout_marginEnd="30dp"
         android:layout_marginTop="420dp"
-        android:background="#CC000000"
+        android:background="@drawable/bg_game_panel"
         android:orientation="vertical"
         android:padding="16dp"
         app:layout_constraintTop_toTopOf="parent"
@@ -105,13 +100,12 @@
 
     </LinearLayout>
 
-    <!-- Індикатор стату — над текстовим блоком справа -->
     <TextView
         android:id="@+id/textViewStatHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="24dp"
-        android:background="#CC1A1A2E"
+        android:background="@drawable/bg_game_panel"
         android:paddingHorizontal="10dp"
         android:paddingVertical="4dp"
         android:textColor="#FFD700"
@@ -121,13 +115,12 @@
         app:layout_constraintBottom_toTopOf="@+id/textContainer"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Сповіщення про бонуси вибору — зверху по центру -->
     <TextView
         android:id="@+id/textViewChoiceResult"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="64dp"
-        android:background="#CC2A2A4A"
+        android:background="@drawable/bg_game_panel"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:textColor="#FFD700"
@@ -138,38 +131,45 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Кнопка виходу в меню -->
     <Button
         android:id="@+id/buttonExitToMenu"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="36dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
+        android:background="@drawable/bg_game_button"
+        app:backgroundTint="@null"
         android:text="← Меню"
+        android:textColor="#E0E0E0"
+        android:textSize="13sp"
+        android:paddingHorizontal="12dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Кнопка логу -->
     <Button
         android:id="@+id/buttonOpenLog"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="40dp"
+        android:layout_height="36dp"
         android:layout_marginStart="16dp"
         android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_game_button"
+        app:backgroundTint="@null"
         android:text="◷"
-        android:textSize="20sp"
+        android:textColor="#E0E0E0"
+        android:textSize="18sp"
+        android:gravity="center"
+        android:padding="0dp"
         android:elevation="5dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Popup отримання предмету — по центру екрана -->
     <LinearLayout
         android:id="@+id/itemAwardOverlay"
         android:layout_width="200dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
-        android:background="#CC1A1A2E"
+        android:background="@drawable/bg_game_panel"
         android:paddingHorizontal="20dp"
         android:paddingVertical="16dp"
         android:visibility="gone"
@@ -198,13 +198,12 @@
 
     </LinearLayout>
 
-    <!-- Банер умовної сцени "Шлях {стат}" — зверху по центру -->
     <TextView
         android:id="@+id/textViewSecretScene"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="110dp"
-        android:background="#CC1A0A2E"
+        android:background="@drawable/bg_game_panel"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
         android:textColor="#CC99FF"
@@ -215,7 +214,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Заставка назви серії — по центру екрана, поверх усього -->
     <TextView
         android:id="@+id/textViewEpisodeTitle"
         android:layout_width="0dp"
@@ -234,7 +232,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Оверлей логу діалогу -->
     <FrameLayout
         android:id="@+id/dialogLogOverlay"
         android:layout_width="0dp"

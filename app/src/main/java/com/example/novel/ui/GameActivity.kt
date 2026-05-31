@@ -1,6 +1,7 @@
 package com.example.novel.ui
 
 import android.annotation.SuppressLint
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -378,12 +379,30 @@ class GameActivity : AppCompatActivity() {
         val available = isChoiceAvailable(choice)
         return Button(this).apply {
             text = buildChoiceText(choice, available)
+
+            // Встановлюємо наш фірмовий фіолетовий фон із закругленими кутами
+            setBackgroundResource(R.drawable.bg_game_panel)
+            // Скидаємо системний тинт, щоб шейп відображався коректно
+            backgroundTintList = null
+
+            // Налаштування тексту
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            isAllCaps = false // Текст буде відображатися так, як написаний (без капсу)
+
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 8, 0, 8) }
+            ).apply {
+                // Використовуємо функцію конвертації або одразу density, щоб відступи масштабувалися
+                val marginPx = (8 * resources.displayMetrics.density).toInt()
+                setMargins(0, marginPx, 0, marginPx)
+            }
+
             isEnabled = available
-            alpha = if (available) 1.0f else 0.5f
+            // Якщо вибір недоступний — кнопка стає напівпрозорою
+            alpha = if (available) 1.0f else 0.4f
+
             setOnClickListener { processChoice(choice) }
         }
     }

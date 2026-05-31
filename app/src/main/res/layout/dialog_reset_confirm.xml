@@ -1,43 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Діалог підтвердження повного скидання прогресу.
-    Показується після натискання "Скинути" у діалозі деталей.
-    Містить попередження та дві кнопки: підтвердити або скасувати.
--->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="280dp"
-    android:layout_height="wrap_content"
+    android:layout_width="260dp" android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="#1E1E2E">
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="32dp"
+    android:paddingBottom="32dp"
+    android:background="@drawable/bg_stats_dialog">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скинути прогрес?"
         android:textColor="#FFFFFF"
-        android:textSize="17sp"
+        android:textSize="20sp"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+        android:letterSpacing="0.05"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Весь прогрес, стати та предмети будуть видалені. Цю дію не можна скасувати."
-        android:textColor="#B3B3B3"
+        android:textColor="#E0E0E0"
         android:textSize="14sp"
         android:lineSpacingMultiplier="1.3"
-        android:layout_marginBottom="20dp" />
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
 
-    <!-- Кнопка підтвердження — червонуватий відтінок, щоб підкреслити незворотність дії -->
     <Button
         android:id="@+id/buttonConfirmReset"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скинути все"
-        android:backgroundTint="#7B2D2D"
-        android:textColor="#FFFFFF"
+        android:backgroundTint="#D32F2F" android:textColor="#FFFFFF"
         android:layout_marginBottom="8dp" />
 
     <Button
@@ -45,7 +43,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скасувати"
-        android:backgroundTint="#3D3D5C"
-        android:textColor="#FFFFFF" />
+        android:backgroundTint="#4A148C" android:textColor="#FFFFFF" />
 
 </LinearLayout>
