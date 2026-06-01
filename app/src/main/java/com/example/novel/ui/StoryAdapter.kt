@@ -132,7 +132,9 @@ class StoryAdapter(
         }
 
         btnRead.setOnClickListener { dialog.dismiss(); onStoryClick(story) }
-        btnReset.setOnClickListener { dialog.dismiss(); showResetConfirmDialog(context, story) }
+        btnReset.setOnClickListener {
+            showResetConfirmDialog(context, story, btnRead, btnReset, btnStats, tvProgress)
+        }
         btnStats.setOnClickListener { showStatsDialog(context, save!!, story.id) }
 
         openDetailDialog = dialog
@@ -143,7 +145,7 @@ class StoryAdapter(
      * Діалог підтвердження скидання всього прогресу.
      * Показує попередження і кнопку підтвердження.
      */
-    private fun showResetConfirmDialog(context: Context, story: Story) {
+    private fun showResetConfirmDialog(context: Context, story: Story, btnRead: Button, btnReset: Button, btnStats: Button, tvProgress: TextView) {
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_reset_confirm, null)
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -151,6 +153,15 @@ class StoryAdapter(
         dialogView.findViewById<Button>(R.id.buttonConfirmReset).setOnClickListener {
             saveManager.clearSave(story.id)
             dialog.dismiss()
+
+            // Оновлюємо діалог деталей прямо зсередини — без закривання і перевідкривання
+            btnRead.text = "Читати"
+            btnRead.isEnabled = true
+            btnRead.alpha = 1.0f
+            btnReset.visibility = View.GONE
+            btnStats.visibility = View.GONE
+            tvProgress.visibility = View.GONE
+
             @Suppress("NotifyDataSetChanged")
             notifyDataSetChanged()
         }
@@ -196,9 +207,9 @@ class StoryAdapter(
 
             // 3. Стосунки
             appendLine("\nСтосунки:")
-            val nonMcCharacters = settings?.characters?.filter { it.type != CharacterType.MC }
-            if (!nonMcCharacters.isNullOrEmpty()) {
-                nonMcCharacters.forEach { character ->
+            val companionCharacters = settings?.characters?.filter { it.type == CharacterType.COMPANION }
+            if (!companionCharacters.isNullOrEmpty()) {
+                companionCharacters.forEach { character ->
                     val score = save.relationships[character.id] ?: 0
                     appendLine("  ${character.name}: $score")
                 }

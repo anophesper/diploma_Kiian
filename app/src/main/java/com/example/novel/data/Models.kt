@@ -125,7 +125,8 @@ data class Scene(
     val id: String,
     val backgroundImageName: String,
     val dialogues: List<Dialogue>,
-    val condition: SceneCondition? = null
+    val condition: SceneCondition? = null,
+    val nextSceneId: String? = null
 )
 
 /** Серія (епізод). */

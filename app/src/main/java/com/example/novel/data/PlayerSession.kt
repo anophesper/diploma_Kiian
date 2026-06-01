@@ -92,6 +92,23 @@ class PlayerSession {
     }
 
     /**
+     * Повертає ID стату, який наразі лідирує (має найбільше балів) — це і є "поточний шлях" гравця.
+     * При нічиї між кількома статами використовує lastChangedStat (останній змінений).
+     * Повертає null якщо жоден стат ще не набраний (всі по 0 або stats порожній).
+     */
+    fun getLeadingStatId(): String? {
+        if (stats.isEmpty()) return null
+        val maxScore = stats.maxOf { it.value }
+        if (maxScore <= 0) return null
+        val leaders = stats.filter { it.value == maxScore }
+        return if (leaders.size == 1) {
+            leaders.keys.first()
+        } else {
+            lastChangedStat?.takeIf { leaders.containsKey(it) } ?: leaders.keys.first()
+        }
+    }
+
+    /**
      * Повертає копію всіх статів гравця.
      */
     fun getAllStats(): Map<String, Int> { return stats.toMap() }

@@ -1,34 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <color name="main_background">#CBBCE2</color>
-    <color name="main_title">#311B92</color>
-    <color name="text_primary">#FFFFFF</color>
+    <color name="theme_primary">#2A085C</color>
+    <color name="theme_secondary">#7B1FA2</color>
+    <color name="theme_accent">#6A0DAD</color>
+
+    <color name="panel_bg">#DDFFFFFF</color>
+    <color name="panel_border">#7B1FA2</color>
+    <color name="choice_button_bg">#7B1FA2</color>
+    <color name="notification_bg">#CC2A085C</color>
+    <color name="item_popup_bg">#1E0040</color>
+    <color name="dialog_bg">#2A085C</color>
+
+    <color name="text_story">#1A1A2E</color>
+    <color name="text_character_name">#7B1FA2</color>
+    <color name="text_on_dark">#FFFFFF</color>
     <color name="text_secondary">#E0E0E0</color>
-    <color name="text_muted">#BCAAA4</color>
-    <color name="accent_gold">#FFD700</color>
-    <color name="accent_path">#CC99FF</color>
-    <color name="danger">#D32F2F</color>
+    <color name="text_accent_gold">#FFD700</color>
+    <color name="text_accent_amber">#FFBB00</color>
+    <color name="text_secret_scene">#CC99FF</color>
 
-    <color name="space_dark">#2A085C</color>
-    <color name="space_panel">#CC2A085C</color>
-    <color name="space_primary">#9C27B0</color>
-    <color name="space_secondary">#4A148C</color>
-    <color name="space_choice">#CC4A148C</color>
-    <color name="space_border">#7B1FA2</color>
-
-    <color name="forest_dark">#0A2E0A</color>
-    <color name="forest_panel">#CC0A2E0A</color>
-    <color name="forest_primary">#388E3C</color>
-    <color name="forest_secondary">#1B5E20</color>
-    <color name="forest_choice">#CC1B5E20</color>
-    <color name="forest_border">#4CAF50</color>
-
-    <color name="castle_dark">#2C0A0A</color>
-    <color name="castle_panel">#CC2C0A0A</color>
-    <color name="castle_primary">#B71C1C</color>
-    <color name="castle_secondary">#7F0000</color>
-    <color name="castle_choice">#CC7F0000</color>
-    <color name="castle_border">#C62828</color>
+    <color name="text_on_dialog">#E0E0E0</color>
+    <color name="text_dialog_title">#FFFFFF</color>
 
 </resources>

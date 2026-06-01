@@ -172,6 +172,10 @@ class GameActivity : AppCompatActivity() {
      * Відновлює прогрес зі збереженого файлу.
      * Спочатку шукає точну сцену за ID; якщо не знаходить (наприклад, після оновлення контенту) —
      * відкриває першу сцену серії.
+     *
+     * Якщо відновлення відбувається на першій сцені серії (тобто гравець повертається
+     * на початок нової серії після виходу з попередньої) — показуємо заставку з назвою серії,
+     * так само як при старті з нуля.
      */
     private fun restoreProgress(save: SaveData) {
         currentSeasonId  = save.currentSeasonId
@@ -181,6 +185,20 @@ class GameActivity : AppCompatActivity() {
         val scene = findScene(currentSeasonId, currentEpisodeId, save.currentSceneId)
             ?: findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)
             ?: run { finishWithError(); return }
+
+        // Якщо гравець відновлюється на першій сцені серії — показати заставку з назвою
+        val firstSceneId = findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)?.id
+        val isAtEpisodeStart = scene.id == firstSceneId
+        if (isAtEpisodeStart) {
+            val episodeTitle = storyContent.seasons
+                .find { it.id == currentSeasonId }
+                ?.episodes?.find { it.id == currentEpisodeId }?.title.orEmpty()
+            if (episodeTitle.isNotEmpty()) {
+                showEpisodeTitle(episodeTitle) { displayScene(scene) }
+                return
+            }
+        }
+
         displayScene(scene)
     }
 
@@ -356,10 +374,17 @@ class GameActivity : AppCompatActivity() {
 
     /**
      * Кінець останнього Dialogue в Scene.
-     * Якщо choices в сцені немає взагалі — завершуємо серію.
+     * Якщо у сцени задано nextSceneId — автоматично переходимо до неї (без жодних кнопок).
+     * Інакше — завершуємо серію.
      */
     private fun handleSceneEnd() {
-        handleEpisodeEnd()
+        val scene = currentScene
+        if (scene?.nextSceneId != null) {
+            saveProgress(scene.nextSceneId)
+            navigateToScene(scene.nextSceneId)
+        } else {
+            handleEpisodeEnd()
+        }
     }
 
     /**
@@ -380,8 +405,8 @@ class GameActivity : AppCompatActivity() {
         return Button(this).apply {
             text = buildChoiceText(choice, available)
 
-            // Встановлюємо наш фірмовий фіолетовий фон із закругленими кутами
-            setBackgroundResource(R.drawable.bg_game_panel)
+            // Суцільний фіолетовий фон — чітко відрізняється від білого текстового блоку
+            setBackgroundResource(R.drawable.bg_choice_button)
             // Скидаємо системний тинт, щоб шейп відображався коректно
             backgroundTintList = null
 
@@ -498,8 +523,12 @@ class GameActivity : AppCompatActivity() {
 
     /**
      * Знаходить сцену за id та відображає її.
-     * Перед відображенням перевіряє SceneCondition — якщо умова не виконана,
-     * переходить до наступної сцени в списку серії.
+     * Перед відображенням перевіряє SceneCondition у два кроки:
+     *   1. Мінімальний бал — якщо не досягнуто, сцена пропускається.
+     *   2. Поточний шлях — умовна сцена активується лише якщо стат condition.statId
+     *      наразі є лідуючим (має найбільше балів серед усіх статів).
+     *      Наприклад: technique +6, survival +4 → ми на шляху техніки, тому
+     *      таємна сцена виживання (навіть із достатнім балом) пропускається.
      *
      * isConditional: чи переходимо через conditionalRoute (тоді без банера "Шлях")
      */
@@ -513,14 +542,18 @@ class GameActivity : AppCompatActivity() {
         val condition = scene.condition
         if (condition != null) {
             val currentScore = session.getStatScore(condition.statId)
-            if (currentScore < condition.minScore) {
-                // Умова не виконана — пропускаємо сцену, беремо наступну в списку
+            val leadingStatId = session.getLeadingStatId()
+            // Шлях збігається якщо лідер ще не визначений або саме цей стат лідирує
+            val isOnThisPath = leadingStatId == null || leadingStatId == condition.statId
+
+            if (currentScore < condition.minScore || !isOnThisPath) {
+                // Або бал не дотягнув, або ми йдемо іншим шляхом — сцену пропускаємо
                 val nextScene = findNextSceneInEpisode(currentSeasonId, currentEpisodeId, sceneId)
                 if (nextScene != null) navigateToScene(nextScene.id, isConditional)
                 else handleEpisodeEnd()
                 return
             } else {
-                // Умова виконана — показуємо банер
+                // Умова виконана і ми на правильному шляху — показуємо банер
                 val statDisplayName = storyContent.storySettings.stats
                     .find { it.id == condition.statId }?.displayName ?: condition.statId
                 showSecretSceneNotification("✦ Шлях $statDisplayName")
@@ -690,24 +723,28 @@ class GameActivity : AppCompatActivity() {
 
     /**
      * Popup з зображенням отриманого предмету.
-     * Шукає drawable "item_{item.imageName}". Текст — item.displayName (українська).
+     * Шукає drawable: спочатку "item_{imageName}", потім просто "{imageName}".
+     * Якщо жоден не знайдено — показує системну іконку-заглушку.
+     * ImageView завжди видимий, щоб попап мав стабільний вигляд.
      */
     @SuppressLint("DiscouragedApi")
     private fun showItemAwardPopup(item: Item?) {
         if (item != null) {
-            val imageId = resources.getIdentifier("item_${item.imageName}", "drawable", packageName)
+            var imageId = resources.getIdentifier("item_${item.imageName}", "drawable", packageName)
+            if (imageId == 0) imageId = resources.getIdentifier(item.imageName, "drawable", packageName)
+
             if (imageId != 0) {
                 imageViewAwardedItem.setImageResource(imageId)
-                imageViewAwardedItem.visibility = View.VISIBLE
             } else {
-                imageViewAwardedItem.visibility = View.GONE
+                imageViewAwardedItem.setImageResource(android.R.drawable.ic_menu_gallery)
             }
             textViewAwardedItemName.text = "✦ Отримано: ${item.displayName}"
         } else {
-            imageViewAwardedItem.visibility = View.GONE
+            imageViewAwardedItem.setImageResource(android.R.drawable.ic_menu_gallery)
             textViewAwardedItemName.text = "✦ Отримано предмет"
         }
 
+        imageViewAwardedItem.visibility = View.VISIBLE
         itemAwardOverlay.visibility = View.VISIBLE
         itemAwardOverlay.alpha = 0f
         itemAwardOverlay.animate().alpha(1f).setDuration(250).start()

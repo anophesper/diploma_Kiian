@@ -393,13 +393,6 @@
                     {
                       "text": "Іти на міст",
                       "nextSceneId": "s1e1_bridge_prep"
-                    },
-                    {
-                      "text": "Ще одне питання: чи є аварійний маяк і чи він активований?",
-                      "nextSceneId": "s1e1_bridge_prep",
-                      "statChanges": {
-                        "tech": 1
-                      }
                     }
                   ]
                 }
