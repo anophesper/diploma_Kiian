@@ -10,10 +10,11 @@
     android:background="@drawable/bg_stats_dialog">
 
     <TextView
+        android:id="@+id/textViewResetTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скинути прогрес?"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_on_dark"
         android:textSize="20sp"
         android:textStyle="bold"
         android:letterSpacing="0.05"
@@ -21,10 +22,11 @@
         android:layout_marginBottom="16dp" />
 
     <TextView
+        android:id="@+id/textViewResetWarning"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Весь прогрес, стати та предмети будуть видалені. Цю дію не можна скасувати."
-        android:textColor="#E0E0E0"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp"
         android:lineSpacingMultiplier="1.3"
         android:gravity="center"
@@ -35,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скинути все"
-        android:backgroundTint="#D32F2F" android:textColor="#FFFFFF"
+        android:backgroundTint="@color/button_danger" android:textColor="@color/text_on_dark"
         android:layout_marginBottom="8dp" />
 
     <Button
@@ -43,6 +45,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Скасувати"
-        android:backgroundTint="#4A148C" android:textColor="#FFFFFF" />
+        android:backgroundTint="@color/theme_medium" android:textColor="@color/text_on_dark" />
 
 </LinearLayout>

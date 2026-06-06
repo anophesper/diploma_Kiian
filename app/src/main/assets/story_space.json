@@ -389,14 +389,10 @@
                       "text": "Саме. Ідіть на міст, Кіро. Там побачите більше."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Іти на міст",
-                      "nextSceneId": "s1e1_bridge_prep"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e1_bridge_prep"
             },
             {
               "id": "s1e1_bridge_prep",
@@ -669,14 +665,10 @@
                       "text": "Завжди казав що інженери — справжній хребет кораблю. Починаємо."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e2_signal_arrives"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e2_signal_arrives"
             },
             {
               "id": "s1e2_nova_talk",
@@ -752,14 +744,10 @@
                       "text": "Шість місць замість дев'яти. Але нас вісім. Так що все добре."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e2_signal_arrives"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e2_signal_arrives"
             },
             {
               "id": "s1e2_signal_arrives",
@@ -877,14 +865,10 @@
                       "text": "Правильне рішення. І правильний спосіб його прийняти."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e2_tech_path_check"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e2_tech_path_check"
             },
             {
               "id": "s1e2_tech_path_check",
@@ -1431,14 +1415,10 @@
                       "text": "Вночі — перший незнайомий небозвід. Кільця дрібних астероїдів мерехтять як інший Чумацький Шлях."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e3_ruins_arrive"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e3_ruins_arrive"
             },
             {
               "id": "s1e3_ruins_arrive",
@@ -1592,14 +1572,10 @@
                       "text": "Доби три. Мінімум. Але є ще щось — слабкий сигнал, окремий від основного. Він іде глибше. Під землю."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e3_season_finale"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e3_season_finale"
             },
             {
               "id": "s1e3_pillar_observe",
@@ -1624,14 +1600,10 @@
                       "text": "Все записую. І я зафіксував щось ще: окремий сигнал, слабший, іде з-під підлоги руїн. Вертикально. Вглиб."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s1e3_season_finale"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s1e3_season_finale"
             },
             {
               "id": "s1e3_season_finale",
@@ -2277,14 +2249,10 @@
                       "text": "Кіро — я буду на зв'язку кожні п'ять хвилин. Якщо мовчання більше десяти — підніму тривогу."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Починати спуск",
-                      "nextSceneId": "s2e5_descent"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e5_descent"
             },
             {
               "id": "s2e5_descent",
@@ -2347,14 +2315,10 @@
                       "text": "Один символ зустрічається найчастіше. Він схожий на... попередження. Або на вказівник. В обидва боки."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити спуск",
-                      "nextSceneId": "s2e5_chamber_arrival"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e5_chamber_arrival"
             },
             {
               "id": "s2e5_chamber_arrival",
@@ -2563,14 +2527,10 @@
                       "text": "Вибір. Вони пропонують обмін знаннями. І просять рішення: вони можуть повернутись до сну назавжди, або — якщо ми погодимось — пробудитись і почати новий шлях. З нами. На Землі."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s2e5_tech_path_ep5"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e5_tech_path_ep5"
             },
             {
               "id": "s2e5_tech_path_ep5",
@@ -2701,11 +2661,15 @@
                   ],
                   "choices": [
                     {
-                      "text": "Продовжити",
+                      "text": "Обійняти у відповідь — слова тут зайві",
                       "nextSceneId": "s2e5_ren_bond_ep5",
                       "relationshipChanges": {
                         "companion_nova": 1
                       }
+                    },
+                    {
+                      "text": "Усміхнутись і кивнути",
+                      "nextSceneId": "s2e5_ren_bond_ep5"
                     }
                   ]
                 }
@@ -2822,14 +2786,10 @@
                       "text": "Я простий механік. Але якби мене забули на тисячі років — я б теж хотів щоб хтось дав мені відповідь."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Спуститись і дати відповідь хранителям",
-                      "nextSceneId": "s2e6_crystal_check"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e6_crystal_check"
             },
             {
               "id": "s2e6_crystal_check",
@@ -2883,14 +2843,10 @@
                       "text": "Хранитель дивиться на Кіру. В образі — не питання. Просто очікування. Мирне."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Продовжити",
-                      "nextSceneId": "s2e6_final_choice"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e6_final_choice"
             },
             {
               "id": "s2e6_final_choice",
@@ -2915,14 +2871,10 @@
                       "text": "Мовчання. Кіра дивиться на хранителя. На стовп. На схему що веде ще глибше. На те що вона ніколи не побачить якщо піде."
                     }
                   ],
-                  "choices": [
-                    {
-                      "text": "Провести ще годину з хранителями — отримати всі дані і тоді вирішувати",
-                      "nextSceneId": "s2e6_final_route"
-                    }
-                  ]
+                  "choices": []
                 }
-              ]
+              ],
+              "nextSceneId": "s2e6_final_route"
             },
             {
               "id": "s2e6_final_route",

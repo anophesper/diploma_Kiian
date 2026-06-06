@@ -4,13 +4,27 @@
     <color name="theme_primary">#2A085C</color>
     <color name="theme_secondary">#7B1FA2</color>
     <color name="theme_accent">#6A0DAD</color>
+    <color name="theme_medium">#4A148C</color>
+    <color name="theme_bright">#9C27B0</color>
 
     <color name="panel_bg">#DDFFFFFF</color>
     <color name="panel_border">#7B1FA2</color>
     <color name="choice_button_bg">#7B1FA2</color>
     <color name="notification_bg">#CC2A085C</color>
     <color name="item_popup_bg">#1E0040</color>
+
+    <color name="overlay_bg_dark">#DD000000</color>     <!-- назва серії -->
+    <color name="overlay_bg_medium">#CC000000</color>   <!-- лог діалогу -->
+
     <color name="dialog_bg">#2A085C</color>
+    <color name="button_danger">#D32F2F</color>         <!-- кнопка "Скинути все" -->
+
+    <color name="gradient_card_start">#F22A085C</color>     <!-- 95% непрозорий -->
+    <color name="gradient_card_center">#D94A148C</color>    <!-- 85% -->
+    <color name="gradient_card_end">#004A148C</color>       <!-- прозорий -->
+
+    <color name="main_background">#CBBCE2</color>       <!-- фон MainActivity -->
+    <color name="main_title">#311B92</color>            <!-- назва "NOVEL" -->
 
     <color name="text_story">#1A1A2E</color>
     <color name="text_character_name">#7B1FA2</color>
@@ -19,8 +33,10 @@
     <color name="text_accent_gold">#FFD700</color>
     <color name="text_accent_amber">#FFBB00</color>
     <color name="text_secret_scene">#CC99FF</color>
+    <color name="text_log">#EEEEEE</color>
 
     <color name="text_on_dialog">#E0E0E0</color>
     <color name="text_dialog_title">#FFFFFF</color>
+    <color name="text_progress">#BCAAA4</color>         <!-- "Сезон 1, Серія 2" -->
 
 </resources>

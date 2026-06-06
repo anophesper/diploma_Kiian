@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="300dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp"
+    android:paddingTop="28dp"
+    android:paddingBottom="28dp"
+    android:background="@drawable/bg_stats_dialog">
+
+    <!-- Заголовок -->
+    <TextView
+        android:id="@+id/textViewSettingsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Налаштування"
+        android:textColor="@color/text_dialog_title"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Розмір тексту -->
+    <TextView
+        android:id="@+id/textViewTextSizeLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="РОЗМІР ТЕКСТУ"
+        android:textColor="@color/text_on_dialog"
+        android:textSize="13sp"
+        android:letterSpacing="0.1"
+        android:layout_marginBottom="8dp" />
+
+    <RadioGroup
+        android:id="@+id/radioGroupTextSize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="24dp">
+
+        <RadioButton
+            android:id="@+id/radioTextSmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Малий"
+            android:textColor="@color/text_on_dialog"
+            android:textSize="16sp" />
+
+        <RadioButton
+            android:id="@+id/radioTextMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Середній"
+            android:textColor="@color/text_on_dialog"
+            android:textSize="16sp" />
+
+        <RadioButton
+            android:id="@+id/radioTextLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Великий"
+            android:textColor="@color/text_on_dialog"
+            android:textSize="16sp" />
+
+    </RadioGroup>
+
+    <!-- Роздільник -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/text_on_dialog"
+        android:alpha="0.15"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Підказки статів на кнопках вибору -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <TextView
+            android:id="@+id/textViewStatHintsLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Підказки статів на виборах"
+            android:textColor="@color/text_on_dialog"
+            android:textSize="17sp" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchShowStatHints"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
+
+    <!-- Пояснення -->
+    <TextView
+        android:id="@+id/textViewHintsExplanation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Показує зміни статів і стосунків на кнопках вибору"
+        android:textColor="@color/text_on_dialog"
+        android:textSize="14sp"
+        android:alpha="0.6"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Кнопка зберегти -->
+    <Button
+        android:id="@+id/buttonCloseSettings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Зберегти"
+        android:backgroundTint="@color/theme_medium"
+        android:textColor="@color/text_dialog_title" />
+
+</LinearLayout>

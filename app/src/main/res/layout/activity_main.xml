@@ -5,8 +5,22 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#CBBCE2"
+    android:background="@color/main_background"
     tools:context=".ui.MainActivity">
+
+    <Button
+        android:id="@+id/buttonSettings"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:text="⚙"
+        android:textSize="30sp"
+        android:textColor="@color/main_title"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="0dp"
+        android:layout_marginStart="12dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/titleTextView"
+        app:layout_constraintBottom_toBottomOf="@id/titleTextView" />
 
     <TextView
         android:id="@+id/titleTextView"
@@ -14,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
         android:text="NOVEL"
-        android:textColor="#311B92"
+        android:textColor="@color/main_title"
         android:textSize="26sp"
         android:textStyle="bold"
         android:letterSpacing="0.2"

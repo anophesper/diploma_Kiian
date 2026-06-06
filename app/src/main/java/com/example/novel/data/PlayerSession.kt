@@ -19,6 +19,8 @@ class PlayerSession {
     fun hasItem(itemName: String): Boolean = items.contains(itemName)
     /** Додає предмет до інвентарю гравця */
     fun addItem(itemName: String) { items.add(itemName) }
+    /** Видаляє предмет з інвентарю гравця після його використання. */
+    fun removeItem(itemName: String) { items.remove(itemName) }
 
     /**
      * Оновлює значення статів на основі переданої мапи змін

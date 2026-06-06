@@ -1,10 +1,16 @@
 package com.example.novel.ui
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
@@ -28,6 +34,7 @@ import com.example.novel.data.StoryRepository
 import com.example.novel.utils.IntentKeys
 import com.example.novel.save.SaveData
 import com.example.novel.save.SaveManager
+import com.example.novel.utils.SettingsManager
 
 /**
  * Основний екран ігрового процесу візуальної новели.
@@ -56,9 +63,11 @@ class GameActivity : AppCompatActivity() {
     private lateinit var dialogLogOverlay: FrameLayout
     private lateinit var textViewDialogLog: TextView
     private lateinit var buttonOpenLog: Button
+    private lateinit var textContainer: LinearLayout
 
     private lateinit var storyRepository: StoryRepository
     private lateinit var saveManager: SaveManager
+    private lateinit var settingsManager: SettingsManager
     private lateinit var currentStoryId: String
     private lateinit var storyContent: StoryContent
 
@@ -81,6 +90,7 @@ class GameActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_game)
+        settingsManager = SettingsManager(this)
         initializeViews()
         storyRepository = StoryRepository(this)
         saveManager = SaveManager(this)
@@ -110,17 +120,29 @@ class GameActivity : AppCompatActivity() {
         dialogLogOverlay = findViewById(R.id.dialogLogOverlay)
         textViewDialogLog = findViewById(R.id.textViewDialogLog)
         buttonOpenLog = findViewById(R.id.buttonOpenLog)
+        textContainer = findViewById(R.id.textContainer)
+        val ts = settingsManager.textSize
+        storyTextView.textSize         = ts.sp
+        characterNameTextView.textSize = ts.spTitle
+        textViewDialogLog.textSize     = ts.sp
+        exitToMenuButton.textSize      = ts.sp
+        buttonOpenLog.textSize         = ts.sp + 4f
     }
 
     /**
      * Встановлює обробники натискань.
-     * Натискання на верхню область екрана або на текст переходить до наступної репліки,
-     * а якщо відкритий лог — закриває його.
+     * Пріоритет обробки тапу (від вищого до нижчого):
+     * 1. Якщо видно попап предмета → закрити його, не просувати діалог
+     * 2. Якщо відкритий лог → закрити лог
+     * 3. Інакше → просунути діалог
      */
     private fun setupClickListeners() {
         val advanceOrCloseLog = View.OnClickListener {
-            if (dialogLogOverlay.visibility == View.VISIBLE) hideDialogLog()
-            else advanceDialogue()
+            when {
+                itemAwardOverlay.visibility == View.VISIBLE -> dismissItemAwardPopup()
+                dialogLogOverlay.visibility == View.VISIBLE -> hideDialogLog()
+                else -> advanceDialogue()
+            }
         }
 
         viewTapTarget.setOnClickListener(advanceOrCloseLog)
@@ -402,32 +424,50 @@ class GameActivity : AppCompatActivity() {
     /** Створює кнопку вибору з урахуванням доступності. */
     private fun createChoiceButton(choice: Choice): Button {
         val available = isChoiceAvailable(choice)
+        val fullText = buildChoiceText(choice, available)
+        val hintStart = fullText.indexOf('\n')
+
         return Button(this).apply {
-            text = buildChoiceText(choice, available)
+            // Підтримка багаторядкового тексту (для підказок статів)
+            isSingleLine = false
+            maxLines     = 5
+            gravity      = Gravity.CENTER
 
-            // Суцільний фіолетовий фон — чітко відрізняється від білого текстового блоку
+            if (hintStart > 0) {
+                // Основний текст — білий, підказка — розміром spSecondary і напівпрозора
+                val hintRatio = settingsManager.textSize.spSecondary / settingsManager.textSize.sp
+                val spannable = SpannableString(fullText)
+                spannable.setSpan(
+                    RelativeSizeSpan(hintRatio),
+                    hintStart + 1, fullText.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                spannable.setSpan(
+                    ForegroundColorSpan(Color.argb(180, 255, 255, 255)),
+                    hintStart + 1, fullText.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                text = spannable
+            } else {
+                text = fullText
+            }
+
             setBackgroundResource(R.drawable.bg_choice_button)
-            // Скидаємо системний тинт, щоб шейп відображався коректно
             backgroundTintList = null
-
-            // Налаштування тексту
             setTextColor(Color.WHITE)
-            textSize = 15f
-            isAllCaps = false // Текст буде відображатися так, як написаний (без капсу)
+            textSize = settingsManager.textSize.sp
+            isAllCaps = false
 
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                // Використовуємо функцію конвертації або одразу density, щоб відступи масштабувалися
                 val marginPx = (8 * resources.displayMetrics.density).toInt()
                 setMargins(0, marginPx, 0, marginPx)
             }
 
             isEnabled = available
-            // Якщо вибір недоступний — кнопка стає напівпрозорою
             alpha = if (available) 1.0f else 0.4f
-
             setOnClickListener { processChoice(choice) }
         }
     }
@@ -447,26 +487,49 @@ class GameActivity : AppCompatActivity() {
      * Назва стату береться з displayName (читабельна українська назва).
      */
     private fun buildChoiceText(choice: Choice, available: Boolean): String {
-        if (available) return choice.text
-        val suffix = buildString {
-            if (choice.requiredStatId != null) {
-                val displayName = storyContent.storySettings.stats
-                    .find { it.id == choice.requiredStatId }?.displayName ?: choice.requiredStatId
-                append(" [Потрібно: $displayName ${choice.requiredStatValue}]")
-            }
-            if (choice.requiredItemId != null) {
-                val displayName = storyContent.storySettings.items
-                    .find { it.id == choice.requiredItemId }?.displayName ?: choice.requiredItemId
-                append(" [Потрібен: $displayName]")
+        val mainText = buildString {
+            append(choice.text)
+            if (!available) {
+                if (choice.requiredStatId != null) {
+                    val name = storyContent.storySettings.stats
+                        .find { it.id == choice.requiredStatId }?.displayName ?: choice.requiredStatId
+                    append(" [Потрібно: $name ${choice.requiredStatValue}]")
+                }
+                if (choice.requiredItemId != null) {
+                    val name = storyContent.storySettings.items
+                        .find { it.id == choice.requiredItemId }?.displayName ?: choice.requiredItemId
+                    append(" [Потрібен: $name]")
+                }
             }
         }
-        return choice.text + suffix
+
+        if (!settingsManager.showStatHints) return mainText
+
+        val hintParts = mutableListOf<String>()
+        choice.statChanges?.forEach { (statId, v) ->
+            if (v != 0) {
+                val name = storyContent.storySettings.stats.find { it.id == statId }?.displayName ?: statId
+                hintParts.add("${if (v > 0) "+$v" else "$v"} $name")
+            }
+        }
+        choice.relationshipChanges?.forEach { (charId, v) ->
+            if (v != 0) {
+                val name = storyContent.storySettings.characters.find { it.id == charId }?.name ?: charId
+                hintParts.add("♥ ${if (v > 0) "+$v" else "$v"} $name")
+            }
+        }
+
+        return if (hintParts.isEmpty()) mainText
+        else "$mainText\n▸ ${hintParts.joinToString("  ")}"
     }
 
     /**
      * Обробляє вибір гравця:
      * застосовує зміни статів/стосунків/предметів, показує сповіщення,
      * записує вибір у лог та переходить до наступної сцени.
+     *
+     * Якщо вибір вимагав предмет (requiredItemId) — предмет витрачається після вибору.
+     * Кожен предмет є одноразовим: він існує в інвентарі лише до моменту використання.
      */
     private fun processChoice(choice: Choice) {
         choice.statChanges?.let { session.applyStatChanges(it) }
@@ -476,6 +539,8 @@ class GameActivity : AppCompatActivity() {
             val item = storyContent.storySettings.items.find { it.id == itemId }
             showItemAwardPopup(item)
         }
+
+        choice.requiredItemId?.let { session.removeItem(it) }
 
         if (choice.text.isNotEmpty()) {
             showChoiceResultToast(choice)
@@ -568,29 +633,24 @@ class GameActivity : AppCompatActivity() {
      * переходить до наступної серії, наступного сезону або фіксує кінець гри.
      * Перед кожним переходом зберігає знімок стану та прогрес.
      * Після збереження повертає гравця до головного меню.
+     * Toast-сповіщення між серіями/сезонами підпорядковуються налаштуванню showSaveNotifications.
      */
     private fun handleEpisodeEnd() {
         val currentSeason = storyContent.seasons.find { it.id == currentSeasonId } ?: return
         val episodeIndex = currentSeason.episodes.indexOfFirst { it.id == currentEpisodeId }
 
-        val resultIntent = android.content.Intent().apply {
-            putExtra(IntentKeys.STORY_ID, currentStoryId)
-        }
-        setResult(RESULT_OK, resultIntent)
-
-        // Є наступна серія в цьому сезоні
+        // Наступна серія в цьому ж сезоні
         if (episodeIndex in 0 until currentSeason.episodes.lastIndex) {
             val nextEpisode = currentSeason.episodes[episodeIndex + 1]
             currentEpisodeId = nextEpisode.id
             nextEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
-            Toast.makeText(this, "Серію завершено! Прогрес збережено.", Toast.LENGTH_SHORT).show()
             exitGameWithResult()
             return
         }
 
         val seasonIndex = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
 
-        // Є наступний сезон
+        // Наступний сезон
         if (seasonIndex in 0 until storyContent.seasons.lastIndex) {
             val nextSeason = storyContent.seasons[seasonIndex + 1]
             val firstEpisode = nextSeason.episodes.firstOrNull()
@@ -599,7 +659,6 @@ class GameActivity : AppCompatActivity() {
                 currentEpisodeId = firstEpisode.id
                 firstEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
             }
-            Toast.makeText(this, "Сезон завершено!", Toast.LENGTH_SHORT).show()
             exitGameWithResult()
             return
         }
@@ -668,9 +727,13 @@ class GameActivity : AppCompatActivity() {
 
     /**
      * Показує заставку з назвою серії по центру екрана.
-     * Після тапу або через 3 секунди викликає onDismiss.
+     * На час показу ховає textContainer — інакше білий блок тексту
+     * просвічується крізь напівпрозорий темний фон заставки.
+     * Після тапу або через 3 секунди повертає textContainer і викликає onDismiss.
      */
     private fun showEpisodeTitle(title: String, onDismiss: () -> Unit) {
+        textContainer.visibility = View.INVISIBLE
+
         episodeTitleOverlay.text = title
         episodeTitleOverlay.visibility = View.VISIBLE
         episodeTitleOverlay.alpha = 0f
@@ -679,6 +742,7 @@ class GameActivity : AppCompatActivity() {
         val dismiss = {
             episodeTitleOverlay.animate().alpha(0f).setDuration(300).withEndAction {
                 episodeTitleOverlay.visibility = View.GONE
+                textContainer.visibility = View.VISIBLE
                 onDismiss()
             }.start()
         }
@@ -693,6 +757,7 @@ class GameActivity : AppCompatActivity() {
     /**
      * Toast зі змінами статів / стосунків після вибору.
      * Відображає displayName статів (українська назва).
+     * Не показується якщо в налаштуваннях вимкнено showStatChanges.
      */
     private fun showChoiceResultToast(choice: Choice) {
         val parts = mutableListOf<String>()
@@ -756,6 +821,16 @@ class GameActivity : AppCompatActivity() {
         }, 2500)
     }
 
+    /**
+     * Негайно ховає попап предмета (за тапом гравця).
+     * Скасовує відкладений авто-dismiss і запускає анімацію зникнення.
+     */
+    private fun dismissItemAwardPopup() {
+        hideItemHandler.removeCallbacksAndMessages(null)
+        itemAwardOverlay.animate().alpha(0f).setDuration(200)
+            .withEndAction { itemAwardOverlay.visibility = View.GONE }.start()
+    }
+
     /** Банер "Шлях {назва стату}" при активації умовної сцени */
     private fun showSecretSceneNotification(text: String = "✦ Таємна сцена") {
         secretSceneTextView.text = text
@@ -772,8 +847,11 @@ class GameActivity : AppCompatActivity() {
     /**
      * Індикатор статів коли є вибори з умовою.
      * Показує displayName та поточний бал.
+     * Не показується якщо в налаштуваннях вимкнено showStatHints.
      */
     private fun updateStatHint(choices: List<Choice>) {
+        if (!settingsManager.showStatHints) { statHintTextView.visibility = View.GONE; return }
+
         val activeStatIds = choices.mapNotNull { it.requiredStatId }.distinct()
         if (activeStatIds.isEmpty()) { statHintTextView.visibility = View.GONE; return }
 
@@ -819,7 +897,7 @@ class GameActivity : AppCompatActivity() {
      * Передає ID історії назад в MainActivity, щоб там автоматично відкрився діалог.
      */
     private fun exitGameWithResult() {
-        val resultIntent = android.content.Intent().apply {
+        val resultIntent = Intent().apply {
             putExtra(IntentKeys.STORY_ID, currentStoryId)
         }
         setResult(RESULT_OK, resultIntent)

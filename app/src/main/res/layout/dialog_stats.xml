@@ -11,6 +11,7 @@
     android:background="@drawable/bg_stats_dialog">
 
     <TextView
+        android:id="@+id/textViewStatsTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Поточні стати"

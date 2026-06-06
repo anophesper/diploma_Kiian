@@ -16,6 +16,7 @@ import com.example.novel.data.Story
 import com.example.novel.data.StoryRepository
 import com.example.novel.save.SaveData
 import com.example.novel.save.SaveManager
+import com.example.novel.utils.SettingsManager
 
 /**
  * Adapter для відображення компактного списку історій у RecyclerView.
@@ -24,6 +25,7 @@ import com.example.novel.save.SaveManager
 class StoryAdapter(
     private val stories: List<Story>,
     private val saveManager: SaveManager,
+    private val settingsManager: SettingsManager,
     private val onStoryClick: (Story) -> Unit) : RecyclerView.Adapter<StoryAdapter.StoryViewHolder>() {
     private var openDetailDialog: AlertDialog? = null
 
@@ -45,6 +47,9 @@ class StoryAdapter(
     @SuppressLint("DiscouragedApi")
     override fun onBindViewHolder(holder: StoryViewHolder, position: Int) {
         val story = stories[position]
+        val ts = settingsManager.textSize
+        holder.title.textSize = ts.spTitle
+        holder.description.textSize = ts.sp
         holder.title.text = story.title
         /** Показуємо лише першу частину опису */
         holder.description.text = story.description.take(60).trimEnd().let {
@@ -96,13 +101,26 @@ class StoryAdapter(
         dialogView.findViewById<ImageView>(R.id.imageViewDetailCover)
             .also { if (coverId != 0) it.setImageResource(coverId) }
 
-        dialogView.findViewById<TextView>(R.id.textViewDetailTitle).text = story.title
-        dialogView.findViewById<TextView>(R.id.textViewDetailDescription).text = story.description
+        val ts = settingsManager.textSize
+        dialogView.findViewById<TextView>(R.id.textViewDetailTitle).apply {
+            text = story.title
+            textSize = ts.spTitle
+        }
+        dialogView.findViewById<TextView>(R.id.textViewDetailDescription).apply {
+            text = story.description
+            textSize = ts.sp
+        }
 
         val btnRead = dialogView.findViewById<Button>(R.id.buttonDetailRead)
         val btnReset = dialogView.findViewById<Button>(R.id.buttonDetailReset)
         val btnStats = dialogView.findViewById<Button>(R.id.buttonDetailStats)
-        val tvProgress = dialogView.findViewById<TextView>(R.id.textViewDetailProgress)
+        btnRead.textSize = ts.sp
+        btnReset.textSize = ts.sp
+        btnStats.textSize = ts.sp
+
+        val tvProgress = dialogView.findViewById<TextView>(R.id.textViewDetailProgress).also {
+            it.textSize = ts.spSecondary
+        }
 
         /** Текст, стан кнопки та відображення поточного прогресу */
         when {
@@ -149,6 +167,12 @@ class StoryAdapter(
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_reset_confirm, null)
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        val ts = settingsManager.textSize
+        dialogView.findViewById<TextView>(R.id.textViewResetTitle).textSize   = ts.spTitle
+        dialogView.findViewById<TextView>(R.id.textViewResetWarning).textSize = ts.sp
+        dialogView.findViewById<Button>(R.id.buttonConfirmReset).textSize     = ts.sp
+        dialogView.findViewById<Button>(R.id.buttonCancelReset).textSize      = ts.sp
 
         dialogView.findViewById<Button>(R.id.buttonConfirmReset).setOnClickListener {
             saveManager.clearSave(story.id)
@@ -219,7 +243,11 @@ class StoryAdapter(
             }
         }.trimEnd()
 
-        dialogView.findViewById<TextView>(R.id.textViewStatsList).text = text
+        dialogView.findViewById<TextView>(R.id.textViewStatsTitle).textSize = settingsManager.textSize.spTitle
+        dialogView.findViewById<TextView>(R.id.textViewStatsList).apply {
+            this.text = text
+            textSize = settingsManager.textSize.sp
+        }
         dialog.show()
     }
 }
