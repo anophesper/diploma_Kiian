@@ -122,11 +122,11 @@ class GameActivity : AppCompatActivity() {
         buttonOpenLog = findViewById(R.id.buttonOpenLog)
         textContainer = findViewById(R.id.textContainer)
         val ts = settingsManager.textSize
-        storyTextView.textSize         = ts.sp
+        storyTextView.textSize = ts.sp
         characterNameTextView.textSize = ts.spTitle
-        textViewDialogLog.textSize     = ts.sp
-        exitToMenuButton.textSize      = ts.sp
-        buttonOpenLog.textSize         = ts.sp + 4f
+        textViewDialogLog.textSize = ts.sp
+        exitToMenuButton.textSize = ts.sp
+        buttonOpenLog.textSize = ts.sp + 4f
     }
 
     /**
@@ -180,9 +180,9 @@ class GameActivity : AppCompatActivity() {
 
     /** Починає гру з самого початку: перший сезон → перша серія → перша сцена. */
     private fun startFromBeginning() {
-        val firstSeason  = storyContent.seasons.firstOrNull() ?: return finishWithError()
+        val firstSeason = storyContent.seasons.firstOrNull() ?: return finishWithError()
         val firstEpisode = firstSeason.episodes.firstOrNull() ?: return finishWithError()
-        currentSeasonId  = firstSeason.id
+        currentSeasonId = firstSeason.id
         currentEpisodeId = firstEpisode.id
         showEpisodeTitle(firstEpisode.title) {
             val firstScene = firstEpisode.scenes.firstOrNull() ?: return@showEpisodeTitle finishWithError()
@@ -200,7 +200,7 @@ class GameActivity : AppCompatActivity() {
      * так само як при старті з нуля.
      */
     private fun restoreProgress(save: SaveData) {
-        currentSeasonId  = save.currentSeasonId
+        currentSeasonId = save.currentSeasonId
         currentEpisodeId = save.currentEpisodeId
         session.restoreSession(save.stats, save.items, save.relationships)
 
@@ -430,8 +430,8 @@ class GameActivity : AppCompatActivity() {
         return Button(this).apply {
             // Підтримка багаторядкового тексту (для підказок статів)
             isSingleLine = false
-            maxLines     = 5
-            gravity      = Gravity.CENTER
+            maxLines = 5
+            gravity = Gravity.CENTER
 
             if (hintStart > 0) {
                 // Основний текст — білий, підказка — розміром spSecondary і напівпрозора
@@ -749,7 +749,7 @@ class GameActivity : AppCompatActivity() {
 
         // Тап ховає заставку і продовжує
         episodeTitleOverlay.setOnClickListener { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
-        viewTapTarget.setOnClickListener     { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
+        viewTapTarget.setOnClickListener { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
 
         hideEpisodeTitleHandler.postDelayed({ dismiss() }, 3000)
     }

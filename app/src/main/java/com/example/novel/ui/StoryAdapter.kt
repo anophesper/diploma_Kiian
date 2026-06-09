@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.example.novel.R
 import com.example.novel.data.CharacterType
@@ -81,9 +81,9 @@ class StoryAdapter(
      * Відкриває діалог з деталями обраної історії.
      *
      * Стан кнопок залежить від наявності збереження:
-     * - Збереження немає          → "Читати", кнопки "Скинути" і "Стати" приховані
-     * - Гра в процесі             → "Продовжити (сезон, серія)", всі кнопки видимі
-     * - Гру повністю завершено    → "Історію пройдено" (вимкнена), всі кнопки видимі
+     * - Збереження немає → "Читати", кнопки "Скинути" і "Стати" приховані
+     * - Гра в процесі → "Продовжити (сезон, серія)", всі кнопки видимі
+     * - Гру повністю завершено → "Історію пройдено" (вимкнена), всі кнопки видимі
      */
     @SuppressLint("DiscouragedApi")
     fun showStoryDetailDialog(context: Context, story: Story) {
@@ -169,10 +169,10 @@ class StoryAdapter(
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
         val ts = settingsManager.textSize
-        dialogView.findViewById<TextView>(R.id.textViewResetTitle).textSize   = ts.spTitle
+        dialogView.findViewById<TextView>(R.id.textViewResetTitle).textSize = ts.spTitle
         dialogView.findViewById<TextView>(R.id.textViewResetWarning).textSize = ts.sp
-        dialogView.findViewById<Button>(R.id.buttonConfirmReset).textSize     = ts.sp
-        dialogView.findViewById<Button>(R.id.buttonCancelReset).textSize      = ts.sp
+        dialogView.findViewById<Button>(R.id.buttonConfirmReset).textSize = ts.sp
+        dialogView.findViewById<Button>(R.id.buttonCancelReset).textSize = ts.sp
 
         dialogView.findViewById<Button>(R.id.buttonConfirmReset).setOnClickListener {
             saveManager.clearSave(story.id)

@@ -9,7 +9,7 @@ import java.io.IOException
 object AssetUtils {
     /**
      * Відкриває файл з assets та повертає його вміст як рядок.
-     *      * Повертає null і виводить стек помилки якщо файл не знайдено.
+     * Повертає null і виводить стек помилки якщо файл не знайдено.
      */
     fun loadJsonFromAssets(context: Context, fileName: String): String? {
         return try {

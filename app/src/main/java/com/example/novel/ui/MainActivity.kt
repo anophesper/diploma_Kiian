@@ -131,32 +131,32 @@ class MainActivity : AppCompatActivity() {
 
         // Відображаємо сам діалог у поточному розмірі тексту (три рівні)
         val ts = settingsManager.textSize
-        dialogView.findViewById<TextView>(R.id.textViewSettingsTitle).textSize    = ts.spTitle
-        dialogView.findViewById<TextView>(R.id.textViewTextSizeLabel).textSize    = ts.spSecondary
-        dialogView.findViewById<TextView>(R.id.textViewStatHintsLabel).textSize   = ts.sp
+        dialogView.findViewById<TextView>(R.id.textViewSettingsTitle).textSize = ts.spTitle
+        dialogView.findViewById<TextView>(R.id.textViewTextSizeLabel).textSize = ts.spSecondary
+        dialogView.findViewById<TextView>(R.id.textViewStatHintsLabel).textSize = ts.sp
         dialogView.findViewById<TextView>(R.id.textViewHintsExplanation).textSize = ts.spSecondary
-        dialogView.findViewById<Button>(R.id.buttonCloseSettings).textSize        = ts.sp
+        dialogView.findViewById<Button>(R.id.buttonCloseSettings).textSize = ts.sp
         listOf(R.id.radioTextSmall, R.id.radioTextMedium, R.id.radioTextLarge).forEach {
             dialogView.findViewById<RadioButton>(it).textSize = ts.sp
         }
 
         // Буферизуємо зміни — до settingsManager не пишемо поки не натиснуто "Зберегти"
-        var pendingTextSize      = settingsManager.textSize
+        var pendingTextSize = settingsManager.textSize
         var pendingShowStatHints = settingsManager.showStatHints
 
         val radioGroup = dialogView.findViewById<RadioGroup>(R.id.radioGroupTextSize)
         radioGroup.check(
             when (settingsManager.textSize) {
-                SettingsManager.TextSize.SMALL  -> R.id.radioTextSmall
+                SettingsManager.TextSize.SMALL -> R.id.radioTextSmall
                 SettingsManager.TextSize.MEDIUM -> R.id.radioTextMedium
-                SettingsManager.TextSize.LARGE  -> R.id.radioTextLarge
+                SettingsManager.TextSize.LARGE -> R.id.radioTextLarge
             }
         )
         radioGroup.setOnCheckedChangeListener { _, checkedId ->
             pendingTextSize = when (checkedId) {
                 R.id.radioTextSmall -> SettingsManager.TextSize.SMALL
                 R.id.radioTextLarge -> SettingsManager.TextSize.LARGE
-                else                -> SettingsManager.TextSize.MEDIUM
+                else -> SettingsManager.TextSize.MEDIUM
             }
         }
 
@@ -167,7 +167,7 @@ class MainActivity : AppCompatActivity() {
 
         // "Зберегти" — фіксуємо зміни і оновлюємо список
         dialogView.findViewById<Button>(R.id.buttonCloseSettings).setOnClickListener {
-            settingsManager.textSize      = pendingTextSize
+            settingsManager.textSize = pendingTextSize
             settingsManager.showStatHints = pendingShowStatHints
             if (::storyAdapter.isInitialized) storyAdapter.notifyDataSetChanged()
             dialog.dismiss()

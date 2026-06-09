@@ -18,7 +18,6 @@ class SettingsManager(context: Context) {
 
     /**
      * Показувати зміни статів та стосунків прямо на кнопках вибору.
-     * Наприклад: "+1 Техніка  ♥ +2 Аліса" — другий рядок на кнопці.
      */
     var showStatHints: Boolean
         get() = prefs.getBoolean("show_stat_hints", true)
