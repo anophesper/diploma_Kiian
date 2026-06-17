@@ -1,2092 +1,499 @@
 {
   "storySettings": {
-    "passingScores": {
-      "природа": 13,
-      "скаут": 13,
-      "companion_alex": 4,
-      "companion_elena": 4
-    },
+    "stats": [
+      {
+        "id": "intuition",
+        "displayName": "Інтуїція",
+        "passingScore": 10
+      },
+      {
+        "id": "courage",
+        "displayName": "Хоробрість",
+        "passingScore": 10
+      },
+      {
+        "id": "logic",
+        "displayName": "Логіка",
+        "passingScore": 10
+      }
+    ],
     "hasBalanceEnding": true,
     "characters": [
       {
-        "id": "mc_luna",
-        "name": "Луна",
+        "id": "mc_elara",
+        "name": "Елара",
         "type": "MC",
-        "imageName": "spr_luna"
+        "imageName": "spr_elara"
       },
       {
-        "id": "companion_alex",
-        "name": "Алекс",
+        "id": "companion_arthur",
+        "name": "Артур",
         "type": "COMPANION",
-        "imageName": "spr_alex"
+        "imageName": "spr_arthur"
       },
       {
-        "id": "companion_elena",
-        "name": "Олена",
-        "type": "COMPANION",
-        "imageName": "spr_elena"
-      },
-      {
-        "id": "npc_guard",
-        "name": "Вартовий",
+        "id": "npc_keeper",
+        "name": "Хранитель",
         "type": "NPC",
-        "imageName": "spr_guard"
+        "imageName": "spr_keeper"
+      }
+    ],
+    "items": [
+      {
+        "id": "silver_key",
+        "displayName": "Срібний ключ",
+        "imageName": "item_silver_key"
       },
       {
-        "id": "npc_hermit",
-        "name": "Відлюдник",
-        "type": "NPC",
-        "imageName": "spr_hermit"
-      },
-      {
-        "id": "npc_castellan",
-        "name": "Кастелян",
-        "type": "NPC",
-        "imageName": "spr_castellan"
+        "id": "old_journal",
+        "displayName": "Старий щоденник",
+        "imageName": "item_journal"
       }
     ]
   },
   "seasons": [
     {
       "id": "season_1",
-      "title": "Сезон 1: Тінь старого замку",
       "episodes": [
         {
           "id": "ep1",
-          "title": "Серія 1: Прибуття",
+          "title": "Серія 1: Брама до невідомого",
           "scenes": [
             {
-              "id": "s1e1_intro",
-              "backgroundImageName": "bg_road_dusk",
-              "dialogue": [
+              "id": "start",
+              "backgroundImageName": "bg_gate",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Осінній вітер гонить жовте листя вздовж брукованої дороги. Попереду, над верхівками старих дубів, здіймаються вежі замку Кроворен — темні, мовчазні, схожі на застиглі пальці велетня, що тягнуться до хмарного неба."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Значить, ось він. Дядько казав, що замок виглядає «трохи занедбаним». Мені здається, це м'яко сказано..."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна Ковальська — двадцяти двох років, студентка-архівіст університету — отримала листа три тижні тому. Її дальній родич, барон Кроворен, помер без спадкоємців і залишив їй у спадщину все майно. Разом із замком. Разом із його таємницями."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Добре. Я приїхала. Що далі?"
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Роздивитися навколишній ліс, перш ніж заходити",
-                  "nextSceneId": "s1e1_forest_look",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Одразу піти до головних воріт — треба зайняти позицію",
-                  "nextSceneId": "s1e1_gate_direct",
-                  "statChanges": {
-                    "скаут": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Старий замок височіє над скелею."
+                    },
+                    {
+                      "characterId": "mc_elara",
+                      "text": "Мені вже не подобається це місце."
+                    },
+                    {
+                      "characterId": "companion_arthur",
+                      "text": "Тоді ми на правильному шляху."
+                    }
+                  ],
+                  "choices": [
+                    {
+                      "text": "Відчинити браму силою",
+                      "nextSceneId": "force",
+                      "statChanges": {
+                        "courage": 1
+                      }
+                    },
+                    {
+                      "text": "Шукати механізм",
+                      "nextSceneId": "logic",
+                      "statChanges": {
+                        "logic": 1
+                      }
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "s1e1_forest_look",
-              "backgroundImageName": "bg_forest_edge",
-              "dialogue": [
+              "id": "force",
+              "backgroundImageName": "bg_gate",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна зупиняється біля узлісся. Дерева тут старі, кора вкрита мохом незвичного смарагдового відтінку. Гілки переплітаються так щільно, що нагадують склепіння собору."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Цей мох... він росте тільки там, де ґрунт насичений мінералами. Підземні джерела? Або старі стоки замку."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Між коренями вона помічає слід — свіжий, чобіт номера сорок три, глибокий відбиток. Хтось проходив тут не більше години тому."
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Брама піддається після сильного поштовху."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
+              "nextSceneId": "yard"
+            },
+            {
+              "id": "logic",
+              "backgroundImageName": "bg_gate",
+              "dialogues": [
                 {
-                  "text": "Піти за слідом углиб лісу",
-                  "nextSceneId": "s1e1_trail_follow",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Елара знаходить прихований важіль."
+                    }
+                  ],
+                  "choices": []
+                }
+              ],
+              "nextSceneId": "yard"
+            },
+            {
+              "id": "yard",
+              "backgroundImageName": "bg_courtyard",
+              "dialogues": [
                 {
-                  "text": "Запам'ятати та продовжити до воріт",
-                  "nextSceneId": "s1e1_gate_direct",
-                  "statChanges": {
-                    "природа": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": "companion_arthur",
+                      "text": "Фонтан виглядає підозріло."
+                    },
+                    {
+                      "characterId": "mc_elara",
+                      "text": "У цьому замку все виглядає підозріло."
+                    }
+                  ],
+                  "choices": [
+                    {
+                      "text": "Оглянути фонтан",
+                      "nextSceneId": "journal",
+                      "statChanges": {
+                        "logic": 2
+                      }
+                    },
+                    {
+                      "text": "Прислухатися до відчуттів",
+                      "nextSceneId": "keeper",
+                      "statChanges": {
+                        "intuition": 2
+                      }
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "s1e1_trail_follow",
-              "backgroundImageName": "bg_forest_deep",
-              "dialogue": [
+              "id": "journal",
+              "backgroundImageName": "bg_hidden",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Слід веде до невеликої галявини. Там стоїть рудоволосий юнак і уважно вивчає щось у траві."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "О! Я вас не чув. Ви добре ходите лісом. — Він піднімається і простягає руку. — Алекс. Я доглядач угідь барона. Вибачте, колишнього барона."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Луна Ковальська. Здається, тепер це мої угіддя."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Знаю. Чекав на вас. Тут є речі, які треба пояснити до того, як ви зайдете всередину. Замок... він не зовсім порожній."
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Знайдено старий щоденник."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
-                {
-                  "text": "Уважно вислухати Алекса",
-                  "nextSceneId": "s1e1_alex_warning",
-                  "relationshipChanges": {
-                    "companion_alex": 1
-                  }
-                },
-                {
-                  "text": "Перебити: «Говоріть по дорозі до воріт»",
-                  "nextSceneId": "s1e1_gate_with_alex",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
+              "itemChanges": {
+                "old_journal": 1
+              },
+              "nextSceneId": "keeper"
             },
             {
-              "id": "s1e1_alex_warning",
-              "backgroundImageName": "bg_forest_deep",
-              "dialogue": [
+              "id": "keeper",
+              "backgroundImageName": "bg_hall",
+              "dialogues": [
                 {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Барон помер не просто так. Останні місяці він шукав щось у підвалах — стародавній документ, або скриньку, або... він сам не знав точно. Але знайшов щось. І після цього не прокинувся."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ви кажете, що його смерть підозріла?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Я кажу, що в замку є місця, куди не варто заходити наодинці. Особливо вночі. Є ще дещо — Олена, бібліотекарка барона, лишилася в замку. Вона знає більше, ніж я. Але вона... налякана."
+                  "lines": [
+                    {
+                      "characterId": "npc_keeper",
+                      "text": "Ви ступили на землю, де сплять старі таємниці."
+                    },
+                    {
+                      "characterId": "mc_elara",
+                      "text": "Хто ви?"
+                    },
+                    {
+                      "characterId": "npc_keeper",
+                      "text": "Той, хто стереже наслідки."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
-                {
-                  "text": "Попросити Алекса провести до замку",
-                  "nextSceneId": "s1e1_gate_with_alex",
-                  "relationshipChanges": {
-                    "companion_alex": 1
-                  }
-                }
-              ]
+              "nextSceneId": "end"
             },
             {
-              "id": "s1e1_gate_direct",
-              "backgroundImageName": "bg_castle_gate",
-              "dialogue": [
+              "id": "end",
+              "backgroundImageName": "bg_hall",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Масивні дубові ворота оббиті залізом. Луна смикає заіржавілий ланцюг дзвона. Десь у глибині луна відгомонів — і тиша."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Чудово. Ніхто не відчиняє."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "За спиною — хрускіт гілки. Луна різко обертається."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Прийняти бойову стійку",
-                  "nextSceneId": "s1e1_gate_with_alex",
-                  "statChanges": {
-                    "скаут": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": "companion_arthur",
+                      "text": "Пригода тільки починається."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
-            },
-            {
-              "id": "s1e1_gate_with_alex",
-              "backgroundImageName": "bg_castle_gate",
-              "dialogue": [
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Це я. Не стріляйте. — Він виходить із-за кущів, у руці — старий залізний ключ. — Я знав, що ви прийдете через головні ворота. Є ще один вхід, але він для екстрених випадків."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ви завжди підкрадаєтесь до людей зі спини?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Тільки до тих, хто потенційно може успадкувати замок із примарами. Ключ ваш. — Він передає важкий ключ. — Ласкаво прошу додому, Луно Ковальська."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Увійти до замку",
-                  "nextSceneId": "s1e1_courtyard"
-                }
-              ]
-            },
-            {
-              "id": "s1e1_courtyard",
-              "backgroundImageName": "bg_castle_courtyard",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Подвір'я замку вкрите бруком, між каменями якого проросла трава. Посередині — засохлий фонтан із фігурою оленя. На стінах — плющ, що поглинає декоративні барельєфи."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Скільки тут не жили люди?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Регулярно — років двадцять. Барон жив один, зустрічав гостей рідко. Але замок він підтримував у порядку, поки... поки не захопився пошуками."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Зверху, з вікна другого поверху, хтось дивиться на них. Як тільки Луна піднімає голову — силует зникає."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Подивитися на плющ — він якийсь незвичний",
-                  "nextSceneId": "s1e1_ivy",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Запитати Алекса про силует у вікні",
-                  "nextSceneId": "s1e1_window_question",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e1_ivy",
-              "backgroundImageName": "bg_castle_courtyard",
-              "dialogue": [
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Цей плющ... він не місцевий. Листя тридольчасте, жилкування як у середземноморських видів. Хтось спеціально його посадив і доглядав."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Барон привіз саджанці з південної подорожі. Казав, що плющ «пам'ятає місця, де жила магія». Я думав, це поетичні вигадки."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Або він знав щось про властивості рослин. Ботанічні знання часто ховаються за «поетикою» у старих текстах."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Продовжити до головного входу",
-                  "nextSceneId": "s1e1_main_hall"
-                }
-              ]
-            },
-            {
-              "id": "s1e1_window_question",
-              "backgroundImageName": "bg_castle_courtyard",
-              "dialogue": [
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Алексе, там хтось є. Друге вікно зліва, другий поверх."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Олена. Вона не любить зустрічати незнайомців. Насправді вона взагалі не любить виходити з бібліотеки. Не турбуйтеся, вона не небезпечна — вона просто... обережна."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Після того, що ви розповіли в лісі, я б теж була обережною."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Продовжити до головного входу",
-                  "nextSceneId": "s1e1_main_hall"
-                }
-              ]
-            },
-            {
-              "id": "s1e1_main_hall",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Головна зала замку — висока, з кам'яними колонами та вітражними вікнами, де колись переливалися кольори, а тепер деякі скла вставлені фанерою. На стінах — портрети людей у старовинному одязі. Всі дивляться прямо на Луну."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Затишно. Як у мавзолеї."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Звикнете. Ваші покої на третьому поверсі. Але спочатку, мабуть, варто познайомитись з Оленою — вона відповідає за всі записи барона. Якщо хтось знає, що він шукав, то це вона."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Одразу піти до бібліотеки",
-                  "nextSceneId": "s1e1_library_approach",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Спочатку оглянути зал — потрібно зрозуміти планування",
-                  "nextSceneId": "s1e1_hall_survey",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e1_hall_survey",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна обходить залу по периметру, вивчаючи кожен вихід. Два коридори на північ, сходи на другий та третій поверх, замуровані двері праворуч."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Замуровані двері. Алексе — куди вони вели?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "До крила, яке обвалилося ще до народження барона. Там нічого немає, тільки руїни. Або так кажуть."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "«Або так кажуть» — це вже цікавіше."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Піти до бібліотеки",
-                  "nextSceneId": "s1e1_library_approach"
-                }
-              ]
-            },
-            {
-              "id": "s1e1_library_approach",
-              "backgroundImageName": "bg_library_door",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Двері бібліотеки масивні, вкриті різьбленням — химери та птахи, що ковтають хвости одне одного. Луна стукає."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Тиша. Потім — звук відсуваючого засуву."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Ви... ви справді Луна Ковальська? Я бачила вас у вікно. Я думала, ви будете... інакшою. — Молода жінка з каштановим волоссям і насторожено-розумними очима дивиться на неї. — Заходьте швидше. І зачиніть двері."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Зайти та спитати, чого вона боїться",
-                  "nextSceneId": "s1e1_elena_first_talk",
-                  "relationshipChanges": {
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Зайти та одразу запитати про дослідження барона",
-                  "nextSceneId": "s1e1_elena_first_talk"
-                }
-              ]
-            },
-            {
-              "id": "s1e1_elena_first_talk",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Барон знайшов щось у підвалі три місяці тому. Скриньку з документами — дуже старими, ще з часів першого Кроворена. Він прочитав їх і став іншою людиною. Нервовим. Перестав спати. Казав, що «рівновагу між силами порушено» і що він «мусить виправити помилку предків»."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Які сили? Це що, середньовічний містицизм?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Можливо. А можливо — ні. Я архівіст, я також скептик. Але я бачила те, що відбувалось у замку останні тижні. І після цього я вже не така певна в скептицизмі."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Де-то в глибині будівлі — довгий, низький звук, схожий на скрип дерева. Або на зітхання."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Попросити показати документи",
-                  "nextSceneId": "s1e1_episode_end",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Попросити намалювати план підвалу",
-                  "nextSceneId": "s1e1_episode_end",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e1_episode_end",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Документи я вам покажу. Але не сьогодні — вже темніє. У цьому замку краще не ходити вночі коридорами, поки не освоїтесь. Завтра, з першим світлом."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Гаразд. Але я хочу знати все. Без скорочень."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна йде у відведені покої. За вікном — чорне небо, зірки і темна маса лісу. Де-то вдалині виє сова. Або щось схоже на сову."
-                }
-              ],
-              "choices": []
             }
           ]
         },
         {
           "id": "ep2",
-          "title": "Серія 2: Підвальні секрети",
+          "title": "Серія 2: Серце замку",
           "scenes": [
             {
-              "id": "s1e2_morning",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Ранок приходить сірий і дощовий. Луна прокидається від звуку кроків під підлогою — чи то скрипу балок, чи то чогось іншого. Після сніданку наодинці в гулкій їдальні вона повертається до бібліотеки."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Не спали?"
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Трохи. Замок гучний уночі."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Привикнете. Або ні. — Вона кладе на стіл пачку пожовклих аркушів. — Ось що знайшов барон."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Уважно читати кожен документ",
-                  "nextSceneId": "s1e2_docs_read",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Шукати дати та імена — структуру",
-                  "nextSceneId": "s1e2_docs_structure",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_docs_read",
+              "id": "e2_start",
               "backgroundImageName": "bg_library",
-              "dialogue": [
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Документи написані старовинною мовою, але Луна вивчала палеографію. Вона читає про «дерево-вісь», що росло на місці замку задовго до його будівництва. Перший барон Кроворен знайшов його та зрубав — і «порушив рівновагу між темним та світлим корінням»."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Це легенда. Але легенди часто засновані на реальних подіях. «Темне та світле коріння» — це може бути алегорія двох водних жил, мінерального та кислотного джерела. Якщо їх поєднати..."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Ви думаєте як учений. Барон думав так само — спочатку."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Запитати, де знайти згадане дерево-вісь",
-                  "nextSceneId": "s1e2_basement_plan"
+                  "lines": [
+                    {
+                      "characterId": "npc_keeper",
+                      "text": "У серці замку приховано ключ."
+                    }
+                  ],
+                  "choices": [
+                    {
+                      "text": "Дослідити бібліотеку",
+                      "nextSceneId": "library",
+                      "statChanges": {
+                        "logic": 2
+                      }
+                    },
+                    {
+                      "text": "Піти до вежі",
+                      "nextSceneId": "tower",
+                      "statChanges": {
+                        "intuition": 2
+                      }
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "s1e2_docs_structure",
+              "id": "library",
               "backgroundImageName": "bg_library",
-              "dialogue": [
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна систематизує документи. Найстаріші — шість сотень років, найновіші — дві сотні. Різні почерки, але одна тема: підвал замку, щось заховане під фундаментом, і попередження «не відкривати, поки не прийде той, хто читає двома мовами»."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "«Той, хто читає двома мовами». Барон знав латину?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "І стародавньогрецьку. Але він намагався читати третю — мову символів на стінах підвалу. Напевно, саме там щось пішло не так."
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Книги розповідають про артефакт під замком."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
-                {
-                  "text": "Спитати про план підвалу",
-                  "nextSceneId": "s1e2_basement_plan"
-                }
-              ]
+              "nextSceneId": "key"
             },
             {
-              "id": "s1e2_basement_plan",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
+              "id": "tower",
+              "backgroundImageName": "bg_tower",
+              "dialogues": [
                 {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Підвал має три рівні. Перший — звичайний льох, там барон зберігав вино. Другий — старе зброярне, заперте. Третій... — Вона зупиняється. — Третього рівня немає на офіційних планах. Але він є. Барон знайшов вхід за стелажем у другому рівні."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ви туди ходили?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Одного разу. Зайшла на п'ять кроків і вийшла. Там... там щось не так із повітрям. І зі звуками. Слова лунають не звідти, куди дивишся."
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "З вежі видно дивні символи у дворі."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
-                {
-                  "text": "Запропонувати піти туди разом",
-                  "nextSceneId": "s1e2_alex_appears",
-                  "relationshipChanges": {
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Підготуватися і піти самій",
-                  "nextSceneId": "s1e2_alex_appears",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
+              "nextSceneId": "key"
             },
             {
-              "id": "s1e2_alex_appears",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
+              "id": "key",
+              "backgroundImageName": "bg_vault",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Двері прочиняються. Алекс — у плащі з краплями дощу — зазирає всередину."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Вибачте за вторгнення. Я думав, що варто бути поряд, якщо ви збираєтесь у підвал. Тому що ви збираєтесь, так?"
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Це так очевидно?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Ви провели в замку одну ніч і вже знаєте про третій рівень підвалу. Так, очевидно. — Він показує ліхтарик. — Я приніс два."
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Елара знаходить Срібний ключ."
+                    }
+                  ],
+                  "choices": []
                 }
               ],
-              "choices": [
-                {
-                  "text": "Взяти Алекса і Олену з собою",
-                  "nextSceneId": "s1e2_descent",
-                  "relationshipChanges": {
-                    "companion_alex": 1,
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Взяти тільки Алекса",
-                  "nextSceneId": "s1e2_descent",
-                  "relationshipChanges": {
-                    "companion_alex": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_descent",
-              "backgroundImageName": "bg_basement_first",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Перший рівень пахне вином і вогкістю. Другий — іржею та старою шкірою. Алекс знаходить стелаж, що відсувається на шарнірах — добре зроблено, тихо. За ним — кам'яні сходи, що ведуть вниз, де мерехтить слабке зеленавате світло."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Звідки це світло? Там немає електрики."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Люмінесцентні мінерали? Я бачив таке в старих шахтах. Але не такого кольору."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Взяти зразок каменю зі стіни для аналізу",
-                  "nextSceneId": "s1e2_basement_third",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Спуститися обережно, стежачи за виходами",
-                  "nextSceneId": "s1e2_basement_third",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_basement_third",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Третій рівень — кругла кімната, стіни якої вкриті символами, вирізаними глибоко в камені. Посередині — постамент, і на ньому — відкрита скринька. Порожня."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Барон щось звідси забрав. Або... звідси щось забрали після нього."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Скринька була зачинена, коли я тут була. Хтось відкрив її після смерті барона."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Тиша стає щільнішою. А потім — десь за стіною — звук. Повільні, рівні кроки."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Вивчити символи на стінах",
-                  "nextSceneId": "s1e2_symbols",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Знайти звідки лунають кроки",
-                  "nextSceneId": "s1e2_footsteps",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_symbols",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Символи повторюються парами. Завжди два різних — один округлий, один гострокутний. Yin і yang. Або коріння і гілки. «Темне та світле» з документів."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна обводить один символ пальцем — і він слабко спалахує зеленавим. Потім гасне."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Добре. Значить, це не просто декоративна різьба."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Замалювати символи і піти геть",
-                  "nextSceneId": "s1e2_guard_encounter"
-                }
-              ]
-            },
-            {
-              "id": "s1e2_footsteps",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Алекс показує на тріщину в стіні — широку, за нею порожнеча. Кроки лунають звідти."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Я не знав про цей прохід. Його немає на жодних планах."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Але хтось знає. І ходить ним."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Кроки зупиняються. Потім — звук дихання, майже людський."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Гукнути в тріщину",
-                  "nextSceneId": "s1e2_guard_encounter",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_guard_encounter",
-              "backgroundImageName": "bg_basement_first",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "На виході з підвалу їх чекає незнайомець. Похилого віку, у форменому одязі — щось схоже на старовинну вартову уніформу. Він стоїть нерухомо."
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Нова пані замку. — Його голос рівний, без інтонацій. — Я Вартовий. Служу замку Кроворен уже... довго. Попереджаю: третій рівень відкрито без дозволу. Це порушення."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Дозволу кого? Я власниця цього замку."
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Власниця тіла замку. Але є ще душа. І душа ще не вирішила."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Наполягти: «Я маю право знати все»",
-                  "nextSceneId": "s1e2_episode_end",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Запитати: «Як отримати дозвіл душі замку?»",
-                  "nextSceneId": "s1e2_episode_end",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e2_episode_end",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Прийдіть до бібліотечного каміна о північ. Принесіть один зі символів, які ви замалювали — або відчули. — Він озирається, наче перевіряє, чи немає зайвих вух. — Скринька порожня. Але те, що в ній було, ще не зникло. Воно розділилось."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вартовий іде. Його кроки не лунають на кам'яній підлозі."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Хто це взагалі був?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Я бачила його в замку весь час, поки тут жила. Але не знаю, де він живе. І ніколи не бачила, щоб він їв."
-                }
-              ],
-              "choices": []
+              "itemChanges": {
+                "silver_key": 1
+              }
             }
           ]
         },
         {
           "id": "ep3",
-          "title": "Серія 3: Рівновага",
+          "title": "Серія 3: Розлом",
           "scenes": [
             {
-              "id": "s1e3_evening",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
+              "id": "e3_start",
+              "backgroundImageName": "bg_chamber",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "До опівночі залишилось кілька годин. Вони сидять у бібліотеці, розкладаючи замальовки символів. Олена переглядає старі книги, Алекс мовчить, дивлячись у вікно на дощ."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Знайшла. «Дуальні знаки рівноваги» — стародавня система, яку використовували будівничі сакральних споруд. Кожен знак відповідав певній природній силі. Парні знаки — це ключ, не прикраса."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ключ до чого?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "До того, що було в скриньці, мабуть."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Дослідити книги про рослини в замковому саду",
-                  "nextSceneId": "s1e3_garden_books",
-                  "statChanges": {
-                    "природа": 2
-                  }
-                },
-                {
-                  "text": "Скласти карту всіх символів і знайти закономірність",
-                  "nextSceneId": "s1e3_symbol_map",
-                  "statChanges": {
-                    "скаут": 2
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e3_garden_books",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "У книгах барон залишив нотатки. Він виявив, що рослини замкового саду утворюють символ — «живий» відповідник знаків на стінах підвалу. Дерево-вісь — не фізичний предмет. Це точка перетину двох енергетичних потоків."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Якщо це геологія — перетин двох водних жил або магнітних аномалій — то вибух або зсув міг розірвати їх зв'язок. «Порушення рівноваги» — буквально."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Тобто перший Кроворен не просто зрубав дерево. Він збудував замок прямо над точкою перетину і заблокував природний потік."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Піти підготуватися до зустрічі опівночі",
-                  "nextSceneId": "s1e3_midnight_prep"
+                  "lines": [
+                    {
+                      "characterId": "companion_arthur",
+                      "text": "Ми повинні відкрити заборонену залу."
+                    },
+                    {
+                      "characterId": "npc_keeper",
+                      "text": "Тоді загине більше, ніж ви уявляєте."
+                    }
+                  ],
+                  "choices": [
+                    {
+                      "text": "Підтримати Артура",
+                      "nextSceneId": "arthur",
+                      "statChanges": {
+                        "courage": 3
+                      }
+                    },
+                    {
+                      "text": "Підтримати Хранителя",
+                      "nextSceneId": "keeper_side",
+                      "statChanges": {
+                        "logic": 3
+                      }
+                    },
+                    {
+                      "text": "Шукати третій шлях",
+                      "nextSceneId": "third",
+                      "statChanges": {
+                        "intuition": 3
+                      }
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "s1e3_symbol_map",
-              "backgroundImageName": "bg_library",
-              "dialogue": [
+              "id": "arthur",
+              "backgroundImageName": "bg_chamber",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна розкладає замальовки в певному порядку. Закономірність проявляється: символи утворюють спіраль, якщо їх розташувати за розміром. І центр спіралі — постамент зі скринькою."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Скринька — це не сховок. Це замкова скважина."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "А ключ — це те, що в ній лежало. І тепер розділилось. Вартовий казав, що воно «не зникло»."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Піти підготуватися до зустрічі опівночі",
-                  "nextSceneId": "s1e3_midnight_prep"
+                  "lines": [
+                    {
+                      "characterId": "companion_arthur",
+                      "text": "Я знав, що ти мене підтримаєш."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             },
             {
-              "id": "s1e3_midnight_prep",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
+              "id": "keeper_side",
+              "backgroundImageName": "bg_chamber",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна переглядає свої нотатки. У неї є два символи, які запам'ятались найбільше — один, що реагував на дотик, і один, що повторювався частіше за решту."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Який ви візьмете?"
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Не знаю ще. Треба відчути."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Взяти символ, що реагував на дотик — «живий»",
-                  "nextSceneId": "s1e3_midnight_fireplace",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Взяти символ, що повторювався — «ключовий»",
-                  "nextSceneId": "s1e3_midnight_fireplace",
-                  "statChanges": {
-                    "скаут": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": "npc_keeper",
+                      "text": "Мудре рішення."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             },
             {
-              "id": "s1e3_midnight_fireplace",
-              "backgroundImageName": "bg_library_night",
-              "dialogue": [
+              "id": "third",
+              "backgroundImageName": "bg_chamber",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Опівночі каміну вогонь спалахує сам по собі — яскраво, зеленим. Вартовий стоїть біля каміна. Він не заходив через двері."
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Ви прийшли. Добре. — Він дивиться на замальовку символу в руці Луни. — Ви принесли правильний. Обидва були б правильними. Але ви вибрали — і це важливо."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Що відбувається з цим замком? Хто ви насправді?"
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Я — пам'ять замку. Відлуння перших Кроворенів. Замок живий, пані Луно. Не у вульгарному сенсі — не привиди, не прокляття. Просто дуже стара структура, в яку вклали занадто багато енергії й намірів. І ця структура потребує того, хто її розуміє."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Запитати, що робити далі",
-                  "nextSceneId": "s1e3_guardian_task"
+                  "lines": [
+                    {
+                      "characterId": "mc_elara",
+                      "text": "Має існувати інший вихід."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
-            },
-            {
-              "id": "s1e3_guardian_task",
-              "backgroundImageName": "bg_library_night",
-              "dialogue": [
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Те, що було в скриньці — це фрагменти. Вони розділились між двома місцями в замку: одне у вежі вітрів, інше — у саду під старим каштаном. Знайдіть обидва і поверніть до підвалу. — Пауза. — Але не поспішайте. Скринька відкрилась тільки для того, хто готовий."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "А барон не був готовий?"
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Він був нетерплячий. Прекрасна людина, але він хотів усього одразу. Рівновагу не можна поспішати."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вогонь у каміні повертається до звичайного кольору. Вартовий зникає — просто перестає бути."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Розповісти Алексу і Олені все",
-                  "nextSceneId": "s1e3_share_info",
-                  "relationshipChanges": {
-                    "companion_alex": 1,
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Обміркувати все наодинці цієї ночі",
-                  "nextSceneId": "s1e3_solo_think",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s1e3_share_info",
-              "backgroundImageName": "bg_library_night",
-              "dialogue": [
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Вежа вітрів... я знаю де вона. Але туди давно не ходили — сходи хиткі."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Я можу перевірити сходи. Вранці, при денному світлі. Сад — це моя територія, там я знайду каштан із закритими очима."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Тоді завтра — вежа і сад. Одночасно чи по черзі?"
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "По черзі. Завжди по черзі."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Погодитись і лягти спати",
-                  "nextSceneId": "s1e3_episode_end"
-                }
-              ]
-            },
-            {
-              "id": "s1e3_solo_think",
-              "backgroundImageName": "bg_castle_room",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна сидить у кріслі зі своїми нотатками до третьої ночі. Символи, документи, слова Вартового — все складається в одну картину."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "«Рівновага між темним та світлим корінням». Якщо це справді про два потоки — природний і штучний, органічний і механічний — то фрагменти повинні відповідати кожному. Вежа — штучне, сад — природне."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вона засинає за столом, і їй сниться дерево зі срібним корінням."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Продовжити",
-                  "nextSceneId": "s1e3_episode_end"
-                }
-              ]
-            },
-            {
-              "id": "s1e3_episode_end",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Наступний ранок приносить сонце — несподівано, після тижня дощів. Замок виглядає інакше в сонячному світлі: не похмурим, а просто старим. Дуже, дуже старим."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Добре. Перший сезон закінчено. Далі — вежа і сад."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вона ще не знає, що насправді все тільки починається."
-                }
-              ],
-              "choices": []
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "season_2",
-      "title": "Сезон 2: Серце замку",
-      "episodes": [
+        },
         {
           "id": "ep4",
-          "title": "Серія 4: Вежа вітрів",
+          "title": "Серія 4: Остання брама",
           "scenes": [
             {
-              "id": "s2e4_tower_start",
-              "backgroundImageName": "bg_castle_tower_base",
-              "dialogue": [
+              "id": "final_gate",
+              "backgroundImageName": "bg_final",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вежа вітрів — найстарша частина замку, збудована ще до основного корпусу. Її стіни метрової товщини, а вузькі вікна виглядають як бійниці. Алекс перевірив сходи ще на світанку."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Третій і четвертий проліт тримаються. П'ятий — не ризикуйте. Якщо фрагмент там, доведеться придумати інший спосіб."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Добре. Я піду сама — вежа вузька, зайві люди тільки заважатимуть."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Взяти мотузку «на всяк випадок»",
-                  "nextSceneId": "s2e4_tower_climb",
-                  "statChanges": {
-                    "скаут": 1
-                  },
-                  "awardItem": "мотузка"
-                },
-                {
-                  "text": "Йти налегке — швидше і тихіше",
-                  "nextSceneId": "s2e4_tower_climb",
-                  "statChanges": {
-                    "природа": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Перед Еларою відкривається джерело сили замку."
+                    }
+                  ],
+                  "choices": [
+                    {
+                      "text": "Діяти хоробро",
+                      "nextSceneId": "ending_courage"
+                    },
+                    {
+                      "text": "Шукати раціональне рішення",
+                      "nextSceneId": "ending_logic"
+                    },
+                    {
+                      "text": "Довіритися відчуттям",
+                      "nextSceneId": "ending_intuition"
+                    },
+                    {
+                      "text": "Поєднати все",
+                      "nextSceneId": "ending_balance"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "id": "s2e4_tower_climb",
-              "backgroundImageName": "bg_tower_stairs",
-              "dialogue": [
+              "id": "ending_courage",
+              "backgroundImageName": "bg_final",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Перші два поверхи — порожні кімнати з пустими стелажами і битим склом. На третьому — вікно з видом на весь навколишній ліс, і Луна ненадовго зупиняється."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "З тут видно, куди ведуть усі стежки. Алекс, ти ходив цими шляхами все своє життя і не знав, що бачиш."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "На четвертому поверсі щось є. Слабке зеленаве мерехтіння — таке саме, як у підвалі."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Обережно підійти, дивлячись під ноги",
-                  "nextSceneId": "s2e4_fragment_found",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Відчути повітря — може, є підказка",
-                  "nextSceneId": "s2e4_fragment_found",
-                  "statChanges": {
-                    "природа": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Фінал Хоробрості: Елара жертвує собою заради світу."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             },
             {
-              "id": "s2e4_fragment_found",
-              "backgroundImageName": "bg_tower_top",
-              "dialogue": [
+              "id": "ending_logic",
+              "backgroundImageName": "bg_final",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Фрагмент лежить у нішу стіни — невеликий кристал темно-синього кольору, що пульсує власним тьмяним світлом. Коли Луна простягає руку, він стрибає їй на долоню, наче магніт."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ой. Це було несподівано."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Кристал теплий. Не гарячий — але живий. І десь глибоко в свідомості Луни спалахує образ: дерево, коріння, крапля чорнила у воді."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Тримати кристал міцно — він мій",
-                  "nextSceneId": "s2e4_tower_secret",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Обережно загорнути в тканину — краще не контактувати",
-                  "nextSceneId": "s2e4_tower_secret",
-                  "statChanges": {
-                    "скаут": 1
-                  }
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Фінал Логіки: артефакт стабілізовано."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             },
             {
-              "id": "s2e4_tower_secret",
-              "backgroundImageName": "bg_tower_top",
-              "dialogue": [
+              "id": "ending_intuition",
+              "backgroundImageName": "bg_final",
+              "dialogues": [
                 {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "ТАЄМНА СЦЕНА: відображається лише якщо природа або скаут ≥ 7 — замок «впізнає» достатньо досвідчену власницю."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Стоп."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Стіна біля ніші тихо рухається — не відкривається, а розсувається, відкриваючи вузький прохід. Там — стіл із чорнильницею та аркушем паперу, на якому написано рівним, спокійним почерком. Дата — шість сотень років тому."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "'Якщо ти читаєш це — значить замок тебе прийняв. Вітаю. Ти перша за три покоління. Перший фрагмент у тебе. Другий — у землі. Поклади їх разом у серці замку, і рівновага повернеться. Але знай: рівновага — не мир. Це вибір. І він завжди твій.' — підписано: 'Перший Вартовий'."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Забрати лист",
-                  "nextSceneId": "s2e4_descend",
-                  "awardItem": "лист першого вартового"
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Фінал Інтуїції: Елара встановлює зв'язок із силою замку."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             },
             {
-              "id": "s2e4_descend",
-              "backgroundImageName": "bg_tower_stairs",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "На спуску — п'ятий пролет. Луна зупиняється перед ним: одна сходинка виглядає підозріло."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Перестрибнути через підозрілу сходинку",
-                  "nextSceneId": "s2e4_safe_down",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Використати мотузку і спуститись в обхід [потрібна мотузка]",
-                  "nextSceneId": "s2e4_safe_down",
-                  "requiredItem": "мотузка"
-                }
-              ]
-            },
-            {
-              "id": "s2e4_safe_down",
-              "backgroundImageName": "bg_castle_tower_base",
-              "dialogue": [
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Живі! — Він зітхає з полегшенням. — Знайшли?"
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Так. — Вона показує кристал. — Тепер сад."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Олена вже там. Вона вирушила десять хвилин тому, не дочекавшись. Сказала: «Я теж хочу бути корисною»."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Поспішити до саду",
-                  "nextSceneId": "s2e4_episode_end",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Розповісти Алексу про лист по дорозі",
-                  "nextSceneId": "s2e4_episode_end",
-                  "relationshipChanges": {
-                    "companion_alex": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e4_episode_end",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Сад замку великий і дикий — колись він був доглянутим, але тепер дерева ростуть, як хочуть. Старий каштан видно здалеку: він вищий за решту, стовбур покручений, а коріння виходить з-під землі широкими дугами."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Я нікуди не заходила, чекала вас. Але он — дивіться. — Вона показує на основу каштана. — Земля там інша. Темніша. І щось блищить."
-                }
-              ],
-              "choices": []
-            }
-          ]
-        },
-        {
-          "id": "ep5",
-          "title": "Серія 5: Корені",
-          "scenes": [
-            {
-              "id": "s2e5_garden",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Під каштаном земля справді темніша — майже чорна, як при вологих підземних джерелах. Вони з Оленою стають навколішки і розгрібають верхній шар."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Тут щось є. Але я не хочу ламати руками — можна пошкодити."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Потрібен інструмент. Алексе, у вас є лопатка чи ніж?"
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Попросити у Алекса садівничий ніж",
-                  "nextSceneId": "s2e5_dig",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Спробувати розрізнити запахи землі — де саме копати",
-                  "nextSceneId": "s2e5_dig",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e5_dig",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Другий фрагмент лежить у корінні каштана — кристал бурштинового кольору, теплий і матовий. Коли Луна кладе обидва поряд на долоні — синій і бурштиновий — між ними виникає тихе тертя, як від статичного струму."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Вони реагують один на одного."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Два полюси. Темне і світле коріння з документів. І обидва тягнуться... донизу."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Запитати Олену, що вона про це думає",
-                  "nextSceneId": "s2e5_elena_theory",
-                  "relationshipChanges": {
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Одразу йти до підвалу",
-                  "nextSceneId": "s2e5_hermit_appears",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e5_elena_theory",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Я думаю, що перший барон не знав, що робить. Він будував замок і розрубав точку рівноваги — дерево-вісь. Потім нащадки намагались виправити це по-своєму: хтось через силу, хтось через знання. Ніхто не зміг. Тому що рівновагу не можна відновити зусиллям — тільки прийняттям обох сторін."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Обидва кристали. Два шляхи. Природний і розрахований. — Вона дивиться на свої долоні. — Або це моя романтизація звичайної геохімії."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Можливо. Але навіть геохімія потребує балансу."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Іти до підвалу",
-                  "nextSceneId": "s2e5_hermit_appears"
-                }
-              ]
-            },
-            {
-              "id": "s2e5_hermit_appears",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Перед виходом із саду — старий чоловік. Дуже старий, у поношеному пальті, але з гострими, молодими очима. Він сидить на лавці, як ніби чекав давно."
-                },
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Значить, знайшли обидва. Швидко. — Він кивав. — Я Відлюдник. Живу в лісі вже... не пам'ятаю скільки. Знав батька барона. І діда. Вони всі шукали — і всі робили одну помилку."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Яку?"
-                },
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Думали, що кристали треба «поставити назад». Але їх не ставлять — їх відпускають. Є різниця."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Попросити пояснити детальніше",
-                  "nextSceneId": "s2e5_hermit_advice",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                },
-                {
-                  "text": "Запитати, звідки він це знає",
-                  "nextSceneId": "s2e5_hermit_identity",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e5_hermit_advice",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Коли кладеш кристали на постамент з наміром «відновити» — ти контролюєш. А контроль — це знову порушення. Замок сам знає, куди спрямувати енергію. Твоє завдання — не заважати. Покласти і відійти. Не дивитись, не чекати результату."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Просто довіритись?"
-                },
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Найскладніше, що є."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Поговорити з командою перед спуском",
-                  "nextSceneId": "s2e5_pre_descent"
-                }
-              ]
-            },
-            {
-              "id": "s2e5_hermit_identity",
-              "backgroundImageName": "bg_garden",
-              "dialogue": [
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Звідки знаю? — Він посміхається. — Я теж намагався. Двісті років тому, коли замок ще мав повний двір і сад був квітучим. Я був тодішнім вченим, що приїхав вирішити «проблему Кроворенів». Я помилився. Це моя покута — жити, поки хтось не зробить правильно."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Двісті років?"
-                },
-                {
-                  "characterId": "npc_hermit",
-                  "characterName": null,
-                  "text": "Час у лісі поблизу замку тече інакше. Можете перевірити — але краще після того, як вирішите справу."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Іти готуватись до спуску",
-                  "nextSceneId": "s2e5_pre_descent"
-                }
-              ]
-            },
-            {
-              "id": "s2e5_pre_descent",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Ми йдемо з тобою."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Вартовий казав «поклади». Не «покладіть». Можливо, це має зробити одна людина."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Або можливо, ти просто намагаєшся нас захистити."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "...Обидва варіанти можуть бути правдою."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Взяти їх обох",
-                  "nextSceneId": "s2e5_episode_end",
-                  "relationshipChanges": {
-                    "companion_alex": 1,
-                    "companion_elena": 1
-                  }
-                },
-                {
-                  "text": "Іти самій — відповідальність моя",
-                  "nextSceneId": "s2e5_episode_end",
-                  "statChanges": {
-                    "природа": 1,
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e5_episode_end",
-              "backgroundImageName": "bg_basement_first",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Спуск до підвалу. Тепер, коли Луна несе обидва кристали, зелене світло третього рівня яскравіше — наче він чекає."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Добре, замку. Я тебе чую."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "І їй здається, що десь дуже далеко унизу — відповідь."
-                }
-              ],
-              "choices": []
-            }
-          ]
-        },
-        {
-          "id": "ep6",
-          "title": "Серія 6: Рівновага і вибір",
-          "scenes": [
-            {
-              "id": "s2e6_third_level",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Третій рівень зустрічає їх яскравим зеленим сяйвом — символи на стінах світяться всі одночасно. Постамент і порожня скринька в центрі кімнати пульсують у такт."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Воно чекало."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Або ми нарешті зробили достатньо кроків у правильному напрямку, щоб активувати систему. Залежить від інтерпретації."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Мені подобається твоя інтерпретація. І теж перша. Одночасно."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Підійти до постаменту",
-                  "nextSceneId": "s2e6_placing_moment"
-                }
-              ]
-            },
-            {
-              "id": "s2e6_placing_moment",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Луна стоїть перед скринькою. Два кристали — синій і бурштиновий — тремтять на долоні. Між ними тягнеться тонка нитка світла."
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "— голос Вартового звучить відусіль одразу — Ти знаєш, що робити. Пам'ятай: поклади — і відійди. Не чекай. Не дивись. Просто дозволь."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Покласти обидва кристали і одразу відійти",
-                  "nextSceneId": "s2e6_release",
-                  "statChanges": {
-                    "природа": 1,
-                    "скаут": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e6_release",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Кристали падають у скриньку. Луна відступає на три кроки. Скринька закривається сама собою."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Тиша."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "А потім — глибокий, повільний звук, наче велика струна бере ноту. Символи на стінах спалахують по черзі, по колу, швидше — і гаснуть."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Тиша знову. Але інша — не порожня, а спокійна."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Перевірити, що сталося",
-                  "nextSceneId": "s2e6_aftermath",
-                  "statChanges": {
-                    "скаут": 1
-                  }
-                },
-                {
-                  "text": "Просто постояти і відчути",
-                  "nextSceneId": "s2e6_aftermath",
-                  "statChanges": {
-                    "природа": 1
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e6_aftermath",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Що це було?"
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Не знаю точно. Але я відчуваю, що правильно."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Постамент... він порожній. І скринька теж. — Вона підходить ближче. — Але символи на стінах змінились. Раніше вони були нерівними, деякі стерті. Тепер — чіткі. Всі."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "На підлозі між ними — невеликий зелений паросток. Він виріс із кам'яної підлоги за лічені секунди."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Подивитись на паросток",
-                  "nextSceneId": "s2e6_secret_ending_check"
-                }
-              ]
-            },
-            {
-              "id": "s2e6_secret_ending_check",
-              "backgroundImageName": "bg_basement_third",
-              "dialogue": [
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Це... каштан? Тут, під землею?"
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Або дерево-вісь. Яке нарешті може рости там, де має рости."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Вони стоять навколо маленького паростка в підвалі стародавнього замку і розуміють, що щось завершилось. І щось почалось."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Піднятися нагору",
-                  "nextSceneId": "s2e6_guardian_farewell"
-                }
-              ]
-            },
-            {
-              "id": "s2e6_guardian_farewell",
-              "backgroundImageName": "bg_castle_hall",
-              "dialogue": [
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Ти зробила це. — Вартовий стоїть посередині зали. Але тепер він виглядає інакше — прозоріший, ніби підсвічений зсередини. — Шість поколінь. Я чекав шість поколінь."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Ви можете тепер... піти?"
-                },
-                {
-                  "characterId": "npc_guard",
-                  "characterName": null,
-                  "text": "Можу. — Він посміхається вперше за весь час. — Дякую, Луно Ковальська. Замок — твій. По-справжньому твій. Він буде захищати тих, хто в ньому живе."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Він розчиняється в повітрі — не драматично, не зі спалахом. Просто тихо, як сон на світанку."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "Переглянути, що ми вибрали",
-                  "nextSceneId": "s2e6_final_route",
-                  "conditionalRoutes": {
-                    "defaultSceneId": "s2e6_ending_default",
-                    "balanceSceneId": "s2e6_ending_balance",
-                    "prefix": "s2e6_ending_"
-                  }
-                }
-              ]
-            },
-            {
-              "id": "s2e6_ending_природа",
-              "backgroundImageName": "bg_castle_hall_day",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "ФІНАЛ: ШЛЯХ ПРИРОДИ"
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Місяць по тому. Замок стоїть як стояв — але все інакше. З тріщин у стінах виростає трава. Плющ на подвір'ї цвіте вперше за двадцять років. Паросток у підвалі виріс уже по коліна."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Алексе, я хочу відновити сад. По-справжньому. Зробити його таким, яким він міг би бути — не доглянутим, а живим."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Ти серйозно залишаєшся? Університет, архів..."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Університет нікуди не подінеться. А цей замок — він потребує когось, хто розуміє живе. Я тільки нещодавно зрозуміла, що це я."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Олена вже склала нові каталоги бібліотеки. Алекс відновив доріжки саду. А в підвалі росте маленьке дерево, яке через сто років буде величезним. Замок дихає."
-                }
-              ],
-              "choices": []
-            },
-            {
-              "id": "s2e6_ending_скаут",
-              "backgroundImageName": "bg_castle_hall_day",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "ФІНАЛ: ШЛЯХ СКАУТА"
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Місяць по тому. Луна сидить за столом із кресленнями замку — всі три рівні, всі проходи, всі таємні ніші. Карта, якої ніколи не існувало."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Дивіться — ось прохід, який з'єднує вежу з садом під землею. Я думала, це просто тріщина. Але це навмисна конструкція. Перший Кроворен збудував це, але потім замурував."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Значить, він розкаявся."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Або злякався. Але нам це вже не важливо — важливо, що тепер ми знаємо все. — Вона дивиться на готову карту. — Цей замок більше не має секретів. Тепер він просто... дім."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Олена публікує дослідження про символи рівноваги — анонімно, під псевдонімом. Алекс відновлює стежки. А Луна продовжує картографувати — тепер вже навколишній ліс."
-                }
-              ],
-              "choices": []
-            },
-            {
-              "id": "s2e6_ending_balance",
-              "backgroundImageName": "bg_castle_hall_day",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "ФІНАЛ: РІВНОВАГА"
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Місяць по тому. Замок змінився двічі: і живий, і зрозумілий. Трава між камінням і чіткі карти. Квітучий плющ і точна документація символів. Олена і Алекс не розуміють, як це можна поєднувати — але Луна не бачить тут суперечності."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Знаєте, що я зрозуміла? Перший барон думав, що «темне» і «світле» коріння — вороги. Він зрубав дерево, щоб обрати одне. Але вони не вороги. Вони — пара. Одне без одного мертве."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Як раціональне і відчуте."
-                },
-                {
-                  "characterId": "companion_alex",
-                  "characterName": null,
-                  "text": "Як ліс і карта."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Як я. — Вона посміхається. — Гадаю, замок вибрав правильну власницю."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "У підвалі росте дерево. У бібліотеці — нова карта. А в серці замку — рівновага, якої чекали шість поколінь."
-                }
-              ],
-              "choices": []
-            },
-            {
-              "id": "s2e6_ending_default",
-              "backgroundImageName": "bg_castle_hall_day",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "ФІНАЛ: НОВИЙ ПОЧАТОК"
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Місяць по тому. Замок стоїть. Живе. Паросток у підвалі дістав вже по пояс. Вартовий більше не з'являється."
-                },
-                {
-                  "characterId": "mc_luna",
-                  "characterName": null,
-                  "text": "Я ще не знаю, яким шляхом рухатись далі. Але я знаю, що залишусь."
-                },
-                {
-                  "characterId": "companion_elena",
-                  "characterName": null,
-                  "text": "Цього достатньо, щоб почати."
-                },
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Деякі питання лишились без відповіді. Але замок більше не кричить у тиші. І цього поки достатньо."
-                }
-              ],
-              "choices": []
-            },
-            {
-              "id": "s2e6_final_route",
-              "backgroundImageName": "bg_castle_hall_day",
-              "dialogue": [
-                {
-                  "characterId": null,
-                  "characterName": null,
-                  "text": "Технічна сцена-маршрутизатор."
-                }
-              ],
-              "choices": [
-                {
-                  "text": "",
-                  "nextSceneId": "s2e6_ending_default",
-                  "conditionalRoutes": {
-                    "defaultSceneId": "s2e6_ending_default",
-                    "balanceSceneId": "s2e6_ending_balance",
-                    "prefix": "s2e6_ending_"
-                  }
+              "id": "ending_balance",
+              "backgroundImageName": "bg_final",
+              "dialogues": [
+                {
+                  "lines": [
+                    {
+                      "characterId": null,
+                      "text": "Балансний фінал: цикл замку завершено без жертв."
+                    }
+                  ],
+                  "choices": []
                 }
               ]
             }

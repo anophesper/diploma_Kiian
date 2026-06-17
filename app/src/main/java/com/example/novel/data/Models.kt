@@ -31,8 +31,7 @@ data class Character(
 data class StoryStat(
     val id: String,
     val displayName: String,
-    val passingScore: Int,
-    val imageName: String? = null
+    val passingScore: Int
 )
 
 /** Предмет гравця. */

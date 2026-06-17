@@ -80,10 +80,10 @@ class moduleTest_SettingsManager {
         assertEquals(SettingsManager.TextSize.LARGE, freshInstance.textSize)
     }
 
-    /** TC-SET-06: За замовченням showStatHints == true. */
+    /** TC-SET-06: За замовченням showStatHints == false. */
     @Test
     fun `TC_SET_06 showStatHints default value is true`() {
-        assertTrue(settings.showStatHints)
+        assertFalse(settings.showStatHints)
     }
 
     /** TC-SET-07: Записано false → повертається false. */

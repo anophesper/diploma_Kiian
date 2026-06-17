@@ -20,7 +20,7 @@ class SettingsManager(context: Context) {
      * Показувати зміни статів та стосунків прямо на кнопках вибору.
      */
     var showStatHints: Boolean
-        get() = prefs.getBoolean("show_stat_hints", true)
+        get() = prefs.getBoolean("show_stat_hints", false)
         set(value) { prefs.edit().putBoolean("show_stat_hints", value).apply() }
 
     enum class TextSize(val sp: Float, val label: String) {

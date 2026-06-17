@@ -18,11 +18,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.widget.NestedScrollView
 import com.example.novel.R
-import com.example.novel.data.CharacterType
 import com.example.novel.data.Choice
+import com.example.novel.data.ConditionalRoute
 import com.example.novel.data.DialogLogEntry
 import com.example.novel.data.PlayerSession
 import com.example.novel.data.Scene
@@ -37,12 +38,9 @@ import com.example.novel.save.SaveManager
 import com.example.novel.utils.SettingsManager
 
 /**
- * Основний екран ігрового процесу візуальної новели.
- * Відповідає за:
- * - відображення сцен та діалогів
- * - обробку виборів гравця
- * - перемикання між сценами, серіями та сезонами
- * - автозбереження прогресу та знімків стану для системи скидання
+ * Основний екран ігрового процесу.
+ * Відображає сцени, репліки та вибори гравця, керує переходами між сценами,
+ * серіями та сезонами, а також автоматично зберігає прогрес.
  */
 class GameActivity : AppCompatActivity() {
     private lateinit var backgroundImageView: ImageView
@@ -62,6 +60,7 @@ class GameActivity : AppCompatActivity() {
     private lateinit var statHintTextView: TextView
     private lateinit var dialogLogOverlay: FrameLayout
     private lateinit var textViewDialogLog: TextView
+    private lateinit var dialogLogScrollView: NestedScrollView
     private lateinit var buttonOpenLog: Button
     private lateinit var textContainer: LinearLayout
 
@@ -82,6 +81,9 @@ class GameActivity : AppCompatActivity() {
     private val dialogLog = mutableListOf<DialogLogEntry>()
     private var lastBackgroundName: String = ""
 
+    /** Перехід до наступної сцени/діалогу, відкладений до закриття попапу отриманого предмета. */
+    private var pendingNavigation: (() -> Unit)? = null
+
     private val hideResultHandler = Handler(Looper.getMainLooper())
     private val hideSecretHandler = Handler(Looper.getMainLooper())
     private val hideItemHandler = Handler(Looper.getMainLooper())
@@ -94,12 +96,14 @@ class GameActivity : AppCompatActivity() {
         initializeViews()
         storyRepository = StoryRepository(this)
         saveManager = SaveManager(this)
-        loadStory()
         setupClickListeners()
+        setupBackPressHandler()
+        loadStory()
     }
 
     /**
-     * Ініціалізує всі UI-компоненти екрана.
+     * Знаходить усі view екрана та виставляє розміри тексту
+     * відповідно до налаштувань гравця.
      */
     private fun initializeViews() {
         backgroundImageView = findViewById(R.id.imageViewBackground)
@@ -119,22 +123,31 @@ class GameActivity : AppCompatActivity() {
         statHintTextView = findViewById(R.id.textViewStatHint)
         dialogLogOverlay = findViewById(R.id.dialogLogOverlay)
         textViewDialogLog = findViewById(R.id.textViewDialogLog)
+        dialogLogScrollView = findViewById(R.id.dialogLogScrollView)
         buttonOpenLog = findViewById(R.id.buttonOpenLog)
         textContainer = findViewById(R.id.textContainer)
+
+        // Розміри тексту масштабуються відповідно до налаштування "Розмір тексту",
+        // щоб службові підказки/сповіщення виглядали консистентно з основним текстом.
         val ts = settingsManager.textSize
         storyTextView.textSize = ts.sp
         characterNameTextView.textSize = ts.spTitle
         textViewDialogLog.textSize = ts.sp
         exitToMenuButton.textSize = ts.sp
         buttonOpenLog.textSize = ts.sp + 4f
+        statHintTextView.textSize = ts.spSecondary
+        choiceResultTextView.textSize = ts.sp
+        textViewAwardedItemName.textSize = ts.sp
+        secretSceneTextView.textSize = ts.spSecondary
+        episodeTitleOverlay.textSize = ts.spTitle + 4f
     }
 
     /**
      * Встановлює обробники натискань.
-     * Пріоритет обробки тапу (від вищого до нижчого):
-     * 1. Якщо видно попап предмета → закрити його, не просувати діалог
-     * 2. Якщо відкритий лог → закрити лог
-     * 3. Інакше → просунути діалог
+     * Пріоритет обробки тапу по екрану (від вищого до нижчого):
+     * 1. Відкритий попап отриманого предмета → закрити його і виконати відкладений перехід
+     * 2. Відкритий лог діалогу → закрити лог
+     * 3. Інакше → просунути діалог далі
      */
     private fun setupClickListeners() {
         val advanceOrCloseLog = View.OnClickListener {
@@ -149,19 +162,33 @@ class GameActivity : AppCompatActivity() {
         storyTextView.setOnClickListener(advanceOrCloseLog)
         dialogLogOverlay.setOnClickListener { hideDialogLog() }
         textViewDialogLog.setOnClickListener { hideDialogLog() }
+        dialogLogScrollView.setOnClickListener { hideDialogLog() }
         exitToMenuButton.setOnClickListener { exitGameWithResult() }
-        buttonOpenLog.setOnClickListener {
-            if (dialogLogOverlay.visibility == View.VISIBLE) hideDialogLog()
-            else showDialogLog()
-        }
+        buttonOpenLog.setOnClickListener { showDialogLog() }
     }
 
     /**
-     * Завантажує історію на основі переданого STORY_ID.
-     * Якщо є збереження — відновлює прогрес, інакше починає з першої сцени.
+     * Системний жест/кнопка "Назад" працює так само, як кнопка "← Меню":
+     * зберігає прогрес і повертає гравця в головне меню.
+     */
+    private fun setupBackPressHandler() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                exitGameWithResult()
+            }
+        })
+    }
+
+    /**
+     * Завантажує JSON історії за STORY_ID з intent.
+     * Якщо є збереження — відновлює прогрес, інакше починає з початку.
      */
     private fun loadStory() {
-        val storyId = intent.getStringExtra(IntentKeys.STORY_ID) ?: run { finish(); return }
+        val storyId = intent.getStringExtra(IntentKeys.STORY_ID) ?: run {
+            Toast.makeText(this, "Помилка: історію не вказано", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
         currentStoryId = storyId
 
         storyContent = storyRepository.loadStoryContent(storyId) ?: run {
@@ -178,67 +205,54 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    /** Починає гру з самого початку: перший сезон → перша серія → перша сцена. */
+    /** Починає нову гру: перший сезон → перша серія → перша сцена. */
     private fun startFromBeginning() {
         val firstSeason = storyContent.seasons.firstOrNull() ?: return finishWithError()
         val firstEpisode = firstSeason.episodes.firstOrNull() ?: return finishWithError()
+        val firstScene = firstEpisode.scenes.firstOrNull() ?: return finishWithError()
+
         currentSeasonId = firstSeason.id
         currentEpisodeId = firstEpisode.id
-        showEpisodeTitle(firstEpisode.title) {
-            val firstScene = firstEpisode.scenes.firstOrNull() ?: return@showEpisodeTitle finishWithError()
-            displayScene(firstScene)
-        }
+        navigateToScene(firstScene.id, isEpisodeStart = true)
     }
 
     /**
-     * Відновлює прогрес зі збереженого файлу.
-     * Спочатку шукає точну сцену за ID; якщо не знаходить (наприклад, після оновлення контенту) —
-     * відкриває першу сцену серії.
+     * Відновлює прогрес зі збереження: стати, предмети, стосунки та поточну сцену.
+     * Якщо збережена сцена не знайдена в актуальних даних історії — відкриває
+     * першу сцену поточної серії.
      *
-     * Якщо відновлення відбувається на першій сцені серії (тобто гравець повертається
-     * на початок нової серії після виходу з попередньої) — показуємо заставку з назвою серії,
-     * так само як при старті з нуля.
+     * Якщо сцена, на яку відбувається відновлення, є першою сценою серії —
+     * перед нею показується заставка з назвою серії (так само, як на старті нової гри).
      */
     private fun restoreProgress(save: SaveData) {
         currentSeasonId = save.currentSeasonId
         currentEpisodeId = save.currentEpisodeId
         session.restoreSession(save.stats, save.items, save.relationships)
 
-        val scene = findScene(currentSeasonId, currentEpisodeId, save.currentSceneId)
-            ?: findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)
-            ?: run { finishWithError(); return }
+        val sceneId = findScene(currentSeasonId, currentEpisodeId, save.currentSceneId)?.id
+            ?: findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)?.id
+            ?: return finishWithError()
 
-        // Якщо гравець відновлюється на першій сцені серії — показати заставку з назвою
         val firstSceneId = findFirstSceneInEpisode(currentSeasonId, currentEpisodeId)?.id
-        val isAtEpisodeStart = scene.id == firstSceneId
-        if (isAtEpisodeStart) {
-            val episodeTitle = storyContent.seasons
-                .find { it.id == currentSeasonId }
-                ?.episodes?.find { it.id == currentEpisodeId }?.title.orEmpty()
-            if (episodeTitle.isNotEmpty()) {
-                showEpisodeTitle(episodeTitle) { displayScene(scene) }
-                return
-            }
-        }
-
-        displayScene(scene)
+        navigateToScene(sceneId, isEpisodeStart = sceneId == firstSceneId)
     }
 
-    /** Показує помилку структури та повертається у меню. */
+    /** Показує повідомлення про помилку структури історії та завершує екран. */
     private fun finishWithError() {
-        Toast.makeText(this, "Помилка структури історії", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Помилка структури історії", Toast.LENGTH_LONG).show()
         finish()
     }
 
     /**
-     * Відображає нову сцену: скидає індекс репліки, очищує вибори та оновлює UI.
-     * Якщо сцена має лише одну репліку та є варіанти вибору — показує їх одразу.
+     * Відображає нову сцену: скидає індекс репліки/діалогу, очищує вибори,
+     * оновлює фон і показує першу репліку.
      */
     private fun displayScene(scene: Scene) {
         currentScene = scene
         currentDialogueIndex = 0
         currentLineIndex = 0
         choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.GONE
         statHintTextView.visibility = View.GONE
 
         updateBackground(scene.backgroundImageName)
@@ -246,30 +260,32 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Відображає поточний Dialogue (currentDialogueIndex).
-     * Якщо lines порожній — одразу обробляємо choices цього Dialogue.
+     * Відображає поточний Dialogue (currentDialogueIndex) сцени.
+     * Якщо у Dialogue немає реплік — одразу обробляє його choices.
+     * Якщо репліка єдина і є choices — показує їх разом із реплікою.
      */
     private fun displayCurrentDialogue() {
         val scene = currentScene ?: return
         val dialogue = scene.dialogues.getOrNull(currentDialogueIndex) ?: return handleSceneEnd()
 
         choicesContainer.removeAllViews()
-
         if (dialogue.lines.isEmpty()) {
-            // Немає рядків — одразу до choices або до наступного Dialogue
             handleDialogueEnd(dialogue)
             return
         }
 
         showCurrentLine()
 
-        // Якщо рядок один і є choices — відразу показати вибори
         if (dialogue.lines.size == 1 && dialogue.choices.isNotEmpty()) {
             showChoices(dialogue)
         }
     }
 
-    /** Оновлює фонове зображення сцени. Якщо drawable не знайдено — ставить чорний фон. */
+    /**
+     * Оновлює фонове зображення сцени плавним переходом (crossfade).
+     * Якщо фон не змінився — нічого не робить. Якщо drawable не знайдено — використовує
+     * однотонний темний фон як заглушку.
+     */
     @SuppressLint("DiscouragedApi")
     private fun updateBackground(imageName: String) {
         if (imageName == lastBackgroundName) return
@@ -278,6 +294,7 @@ class GameActivity : AppCompatActivity() {
         val imageId = resources.getIdentifier(imageName, "drawable", packageName)
         val newRes = if (imageId != 0) imageId else android.R.color.background_dark
 
+        backgroundOverlayImageView.animate().cancel()
         backgroundOverlayImageView.setImageResource(newRes)
         backgroundOverlayImageView.alpha = 0f
         backgroundOverlayImageView.animate().alpha(1f).setDuration(300).withEndAction {
@@ -287,8 +304,10 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Відображає поточний рядок (currentLineIndex) у поточному Dialogue.
-     * characterId == null → нарратор, спрайт схований.
+     * Показує поточну репліку (currentLineIndex): текст, ім'я персонажа та спрайт.
+     * Якщо репліка авторська (characterId == null) або персонажа не знайдено серед
+     * персонажів історії — ім'я та спрайт ховаються (репліка показується як нарративна).
+     * Кожна показана репліка додається до лога діалогу.
      */
     private fun showCurrentLine() {
         val scene = currentScene ?: return
@@ -297,54 +316,50 @@ class GameActivity : AppCompatActivity() {
 
         storyTextView.text = line.text
 
-        val speakerName = if (line.characterId == null) "Автор"
-        else storyContent.storySettings.characters.find { it.id == line.characterId }?.name
-            ?: line.characterId
-
-        dialogLog.add(DialogLogEntry.Line(speakerName, line.text))
-
-        if (line.characterId == null) {
-            characterNameTextView.visibility = View.GONE
-            hideCharacter()
-            return
+        val character = line.characterId?.let { id ->
+            storyContent.storySettings.characters.find { it.id == id }
         }
 
-        val character = storyContent.storySettings.characters.find { it.id == line.characterId }
-        if (character != null) showCharacter(character)
-        else {
-            characterNameTextView.text = line.characterId
-            characterNameTextView.visibility = View.VISIBLE
+        val speakerName = character?.name ?: line.characterId ?: "Автор"
+        dialogLog.add(DialogLogEntry.Line(speakerName, line.text))
+
+        if (character != null) {
+            showCharacter(character)
+        } else {
+            characterNameTextView.visibility = View.GONE
             hideCharacter()
         }
     }
 
-    /** Відображає персонажа і його спрайт. MC — справа, всі інші — зліва. */
+    /**
+     * Показує персонажа: ім'я та спрайт.
+     * Якщо для character.imageName не знайдено drawable — спрайт ховається,
+     * щоб не показувати застаріле зображення попереднього персонажа.
+     */
     @SuppressLint("DiscouragedApi")
     private fun showCharacter(character: Character) {
         characterNameTextView.visibility = View.VISIBLE
         characterNameTextView.text = character.name
 
         val spriteId = resources.getIdentifier(character.imageName, "drawable", packageName)
-        if (spriteId != 0) characterImageView.setImageResource(spriteId)
-
-        characterImageView.visibility = View.VISIBLE
-        val params = characterImageView.layoutParams as ConstraintLayout.LayoutParams
-        params.horizontalBias = if (character.type == CharacterType.MC) 1.0f else 0.0f
-        characterImageView.layoutParams = params
+        if (spriteId != 0) {
+            characterImageView.setImageResource(spriteId)
+            characterImageView.visibility = View.VISIBLE
+        } else {
+            hideCharacter()
+        }
     }
 
-    /**
-     * Приховує всі спрайти персонажів.
-     */
+    /** Ховає спрайт персонажа. */
     private fun hideCharacter() {
         characterImageView.visibility = View.GONE
     }
 
     /**
-     * Тап гравця:
-     * 1. Якщо є активні choices — нічого (гравець має натиснути кнопку)
-     * 2. Якщо є ще рядки в поточному Dialogue — наступний рядок
-     * 3. Якщо рядки скінчились — обробляємо кінець Dialogue
+     * Тап гравця для просування діалогу.
+     * Якщо вже показані кнопки вибору — нічого не робить (гравець має зробити вибір).
+     * Якщо є ще репліки в поточному Dialogue — показує наступну.
+     * Якщо досягнуто останньої репліки — обробляє кінець Dialogue.
      */
     private fun advanceDialogue() {
         val scene = currentScene ?: return
@@ -356,10 +371,7 @@ class GameActivity : AppCompatActivity() {
             currentLineIndex++
             showCurrentLine()
 
-            // Останній рядок і є choices — показати
             if (currentLineIndex == dialogue.lines.lastIndex && dialogue.choices.isNotEmpty()) {
-                val autoChoice = dialogue.choices.find { it.text.isEmpty() && it.conditionalRoute != null }
-                if (autoChoice != null) { processChoice(autoChoice); return }
                 showChoices(dialogue)
             }
         } else {
@@ -368,10 +380,10 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Обробляє кінець Dialogue:
-     * - Є choices з текстом → показуємо їх
-     * - Є автоматичний choice (text == "") → виконуємо одразу
-     * - Немає choices → переходимо до наступного Dialogue або завершуємо сцену
+     * Обробляє кінець Dialogue (останню репліку прочитано):
+     * - є choices з текстом → показуємо кнопки вибору
+     * - є автоматичний choice (text == "") → виконуємо його одразу, без кнопки
+     * - choices відсутні → переходимо до наступного Dialogue / завершення сцени
      */
     private fun handleDialogueEnd(dialogue: Dialogue) {
         when {
@@ -381,7 +393,7 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    /** Переходить до наступного Dialogue або завершує сцену */
+    /** Переходить до наступного Dialogue в сцені або завершує сцену. */
     private fun advanceToNextDialogue() {
         val scene = currentScene ?: return
         val nextIndex = currentDialogueIndex + 1
@@ -395,14 +407,13 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Кінець останнього Dialogue в Scene.
-     * Якщо у сцени задано nextSceneId — автоматично переходимо до неї (без жодних кнопок).
-     * Інакше — завершуємо серію.
+     * Завершує поточну сцену.
+     * Якщо у сцени задано nextSceneId — переходить до неї (з урахуванням condition,
+     * якщо вона є). Якщо ні — завершує серію.
      */
     private fun handleSceneEnd() {
         val scene = currentScene
         if (scene?.nextSceneId != null) {
-            saveProgress(scene.nextSceneId)
             navigateToScene(scene.nextSceneId)
         } else {
             handleEpisodeEnd()
@@ -410,46 +421,52 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Відображає кнопки вибору поточної сцени та оновлює індикатор статів.
+     * Показує кнопки вибору поточного Dialogue та оновлює індикатор статів.
+     * Якщо немає choices з текстом (усі автоматичні) — контейнер ховається,
+     * а індикатор статів очищується, щоб не показувати застарілі дані.
      */
     private fun showChoices(dialogue: Dialogue) {
         choicesContainer.removeAllViews()
         val visible = dialogue.choices.filter { it.text.isNotEmpty() }
-        if (visible.isEmpty()) return
+        if (visible.isEmpty()) {
+            choicesContainer.visibility = View.GONE
+            statHintTextView.visibility = View.GONE
+            return
+        }
 
+        choicesContainer.visibility = View.VISIBLE
         updateStatHint(dialogue.choices)
         visible.forEach { choicesContainer.addView(createChoiceButton(it)) }
     }
 
-    /** Створює кнопку вибору з урахуванням доступності. */
+    /** Створює кнопку вибору з урахуванням її доступності та підказок статів. */
     private fun createChoiceButton(choice: Choice): Button {
         val available = isChoiceAvailable(choice)
-        val fullText = buildChoiceText(choice, available)
-        val hintStart = fullText.indexOf('\n')
+        val (mainText, hintText) = buildChoiceText(choice, available)
 
         return Button(this).apply {
-            // Підтримка багаторядкового тексту (для підказок статів)
             isSingleLine = false
             maxLines = 5
             gravity = Gravity.CENTER
 
-            if (hintStart > 0) {
-                // Основний текст — білий, підказка — розміром spSecondary і напівпрозора
+            if (hintText != null) {
+                val fullText = "$mainText\n$hintText"
                 val hintRatio = settingsManager.textSize.spSecondary / settingsManager.textSize.sp
+                val hintStart = mainText.length + 1
                 val spannable = SpannableString(fullText)
                 spannable.setSpan(
                     RelativeSizeSpan(hintRatio),
-                    hintStart + 1, fullText.length,
+                    hintStart, fullText.length,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 spannable.setSpan(
                     ForegroundColorSpan(Color.argb(180, 255, 255, 255)),
-                    hintStart + 1, fullText.length,
+                    hintStart, fullText.length,
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 text = spannable
             } else {
-                text = fullText
+                text = mainText
             }
 
             setBackgroundResource(R.drawable.bg_choice_button)
@@ -472,9 +489,7 @@ class GameActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Перевіряє доступність вибору за умовами статів та наявності предметів.
-     */
+    /** Перевіряє, чи доступний вибір гравцю за поточними статами та предметами. */
     private fun isChoiceAvailable(choice: Choice): Boolean {
         val statOk = choice.requiredStatId == null ||
                 session.getStatScore(choice.requiredStatId) >= (choice.requiredStatValue ?: 0)
@@ -483,10 +498,16 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Текст кнопки: для недоступних додає підказку з умовою.
-     * Назва стату береться з displayName (читабельна українська назва).
+     * Формує текст кнопки вибору.
+     *
+     * Перше значення пари — основний текст: для недоступних варіантів до нього
+     * додаються умови у вигляді "[Потрібно: <стат> X]" / "[Потрібен: <предмет>]".
+     *
+     * Друге значення — підказка зі змінами статів/стосунків (null, якщо showStatHints
+     * вимкнено або змін немає). Підказка відображається меншим напівпрозорим текстом
+     * під основним і додається окремим рядком у createChoiceButton.
      */
-    private fun buildChoiceText(choice: Choice, available: Boolean): String {
+    private fun buildChoiceText(choice: Choice, available: Boolean): Pair<String, String?> {
         val mainText = buildString {
             append(choice.text)
             if (!available) {
@@ -503,7 +524,7 @@ class GameActivity : AppCompatActivity() {
             }
         }
 
-        if (!settingsManager.showStatHints) return mainText
+        if (!settingsManager.showStatHints) return mainText to null
 
         val hintParts = mutableListOf<String>()
         choice.statChanges?.forEach { (statId, v) ->
@@ -519,27 +540,22 @@ class GameActivity : AppCompatActivity() {
             }
         }
 
-        return if (hintParts.isEmpty()) mainText
-        else "$mainText\n▸ ${hintParts.joinToString("  ")}"
+        return if (hintParts.isEmpty()) mainText to null
+        else mainText to "▸ ${hintParts.joinToString("  ")}"
     }
 
     /**
-     * Обробляє вибір гравця:
-     * застосовує зміни статів/стосунків/предметів, показує сповіщення,
-     * записує вибір у лог та переходить до наступної сцени.
+     * Обробляє вибір гравця: застосовує зміни статів/стосунків, витрачає потрібний
+     * предмет (якщо був), показує сповіщення про зміни та записує вибір у лог.
      *
-     * Якщо вибір вимагав предмет (requiredItemId) — предмет витрачається після вибору.
-     * Кожен предмет є одноразовим: він існує в інвентарі лише до моменту використання.
+     * Якщо вибір нагороджує предметом (awardItemId) — перехід до наступної сцени/діалогу
+     * відкладається до закриття попапу нагороди (showItemAwardPopup / dismissItemAwardPopup),
+     * щоб гравець спершу побачив отриманий предмет на тлі поточної репліки, а вже потім —
+     * нову сцену. Якщо предмета немає — перехід відбувається одразу.
      */
     private fun processChoice(choice: Choice) {
         choice.statChanges?.let { session.applyStatChanges(it) }
         choice.relationshipChanges?.let { session.applyRelationshipChanges(it) }
-        choice.awardItemId?.let { itemId ->
-            session.addItem(itemId)
-            val item = storyContent.storySettings.items.find { it.id == itemId }
-            showItemAwardPopup(item)
-        }
-
         choice.requiredItemId?.let { session.removeItem(it) }
 
         if (choice.text.isNotEmpty()) {
@@ -548,38 +564,41 @@ class GameActivity : AppCompatActivity() {
         }
 
         choicesContainer.removeAllViews()
+        choicesContainer.visibility = View.GONE
 
-        when {
-            // Перехід до іншого Dialogue в тій самій сцені
-            choice.nextDialogueIndex != null -> {
-                currentDialogueIndex = choice.nextDialogueIndex
-                currentLineIndex = 0
-                displayCurrentDialogue()
+        val navigate: () -> Unit = {
+            when {
+                // Перехід до іншого Dialogue в межах тієї самої сцени
+                choice.nextDialogueIndex != null -> {
+                    currentDialogueIndex = choice.nextDialogueIndex
+                    currentLineIndex = 0
+                    displayCurrentDialogue()
+                }
+
+                // Динамічний маршрут (фінальні/умовні сцени)
+                choice.conditionalRoute != null -> navigateToScene(resolveTargetScene(choice.conditionalRoute))
+
+                // Перехід до конкретної сцени
+                choice.nextSceneId != null -> navigateToScene(choice.nextSceneId)
+
+                // Нічого не задано — просто йдемо до наступного Dialogue
+                else -> advanceToNextDialogue()
             }
+        }
 
-            // Динамічний маршрут (фінали)
-            choice.conditionalRoute != null -> {
-                val targetSceneId = resolveTargetScene(choice)
-                saveProgress(targetSceneId)
-                navigateToScene(targetSceneId, isConditional = true)
-            }
-
-            // Перехід до іншої сцени
-            choice.nextSceneId != null -> {
-                saveProgress(choice.nextSceneId)
-                navigateToScene(choice.nextSceneId)
-            }
-
-            // Нічого не задано — авто-перехід до наступного Dialogue
-            else -> advanceToNextDialogue()
+        val itemId = choice.awardItemId
+        if (itemId != null) {
+            session.addItem(itemId)
+            val item = storyContent.storySettings.items.find { it.id == itemId }
+            pendingNavigation = navigate
+            showItemAwardPopup(item)
+        } else {
+            navigate()
         }
     }
 
-    /**
-     * Визначає ID наступної сцени: через умовні маршрути або фіксований nextSceneId.
-     */
-    private fun resolveTargetScene(choice: Choice): String {
-        val routes = choice.conditionalRoute ?: return choice.nextSceneId ?: ""
+    /** Визначає ID наступної сцени за динамічним маршрутом (conditionalRoute). */
+    private fun resolveTargetScene(routes: ConditionalRoute): String {
         return if (routes.checkOnly != null)
             session.calculateCompanionScene(routes, storyContent.storySettings, routes.checkOnly)
         else
@@ -587,41 +606,75 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Знаходить сцену за id та відображає її.
-     * Перед відображенням перевіряє SceneCondition у два кроки:
-     *   1. Мінімальний бал — якщо не досягнуто, сцена пропускається.
-     *   2. Поточний шлях — умовна сцена активується лише якщо стат condition.statId
-     *      наразі є лідуючим (має найбільше балів серед усіх статів).
-     *      Наприклад: technique +6, survival +4 → ми на шляху техніки, тому
-     *      таємна сцена виживання (навіть із достатнім балом) пропускається.
+     * Переходить до сцени з заданим id.
      *
-     * isConditional: чи переходимо через conditionalRoute (тоді без банера "Шлях")
+     * Пошук сцени відбувається у два кроки:
+     * 1. Спочатку шукаємо в поточній серії (currentSeasonId / currentEpisodeId).
+     * 2. Якщо не знайдено — шукаємо глобально по всій структурі контенту.
+     *    При успіху оновлюємо currentSeasonId / currentEpisodeId, щоб подальша
+     *    навігація (умовні переходи, handleEpisodeEnd) працювала відносно
+     *    правильного епізоду.
+     * 3. Якщо сцена не знайдена ніде — вважаємо, що контент вичерпано, і
+     *    завершуємо серію (handleEpisodeEnd), а не показуємо помилку.
+     *    Це гарантує, що будь-яка фінальна сцена, незалежно від її позиції
+     *    в масиві або розміщення у JSON, коректно завершує гру зі статусом FINISHED.
+     *
+     * Якщо у сцени задано condition і він не виконується — сцена пропускається,
+     * і функція рекурсивно переходить до наступної сцени серії (або завершує серію,
+     * якщо наступної сцени немає). Для гравця такий перехід виглядає як звичайний
+     * тап-перехід до наступної репліки/сцени, незалежно від того, скільки сцен
+     * було пропущено всередині.
+     *
+     * Прогрес зберігається лише для сцени, яка дійсно відображається (після
+     * розв'язання всіх умов), тож save завжди відповідає тому, що бачить гравець.
+     *
+     * isEpisodeStart: якщо true і сцена відображається — перед нею показується
+     * заставка з назвою серії.
      */
-    private fun navigateToScene(sceneId: String, isConditional: Boolean = false) {
-        val scene = findScene(currentSeasonId, currentEpisodeId, sceneId)
+    private fun navigateToScene(sceneId: String, isEpisodeStart: Boolean = false) {
+        // Крок 1: локальний пошук у поточній серії
+        var scene = findScene(currentSeasonId, currentEpisodeId, sceneId)
+
+        // Крок 2: глобальний пошук, якщо локальний не знайшов
         if (scene == null) {
-            Toast.makeText(this, "Помилка: сцену '$sceneId' не знайдено", Toast.LENGTH_SHORT).show()
-            return
+            val location = findSceneGlobally(sceneId)
+            if (location != null) {
+                currentSeasonId = location.first
+                currentEpisodeId = location.second
+                scene = location.third
+            } else {
+                // Крок 3: сцена не знайдена ніде — вважаємо кінцем контенту
+                handleEpisodeEnd()
+                return
+            }
         }
 
         val condition = scene.condition
         if (condition != null) {
             val currentScore = session.getStatScore(condition.statId)
             val leadingStatId = session.getLeadingStatId()
-            // Шлях збігається якщо лідер ще не визначений або саме цей стат лідирує
             val isOnThisPath = leadingStatId == null || leadingStatId == condition.statId
 
             if (currentScore < condition.minScore || !isOnThisPath) {
-                // Або бал не дотягнув, або ми йдемо іншим шляхом — сцену пропускаємо
                 val nextScene = findNextSceneInEpisode(currentSeasonId, currentEpisodeId, sceneId)
-                if (nextScene != null) navigateToScene(nextScene.id, isConditional)
+                if (nextScene != null) navigateToScene(nextScene.id, isEpisodeStart)
                 else handleEpisodeEnd()
                 return
             } else {
-                // Умова виконана і ми на правильному шляху — показуємо банер
                 val statDisplayName = storyContent.storySettings.stats
                     .find { it.id == condition.statId }?.displayName ?: condition.statId
                 showSecretSceneNotification("✦ Шлях $statDisplayName")
+            }
+        }
+
+        saveProgress(scene.id)
+
+        if (isEpisodeStart) {
+            val episodeTitle = storyContent.seasons.find { it.id == currentSeasonId }
+                ?.episodes?.find { it.id == currentEpisodeId }?.title.orEmpty()
+            if (episodeTitle.isNotEmpty()) {
+                showEpisodeTitle(episodeTitle) { displayScene(scene) }
+                return
             }
         }
 
@@ -629,11 +682,16 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Обробляє завершення серії:
-     * переходить до наступної серії, наступного сезону або фіксує кінець гри.
-     * Перед кожним переходом зберігає знімок стану та прогрес.
-     * Після збереження повертає гравця до головного меню.
-     * Toast-сповіщення між серіями/сезонами підпорядковуються налаштуванню showSaveNotifications.
+     * Завершує поточну серію: переходить до наступної серії сезону, до першої серії
+     * наступного сезону, або (якщо це остання серія останнього сезону) позначає
+     * історію як повністю пройдену.
+     *
+     * Реальне відображення першої сцени наступної серії/сезону відбувається при
+     * наступному запуску GameActivity через restoreProgress.
+     *
+     * Усі три гілки явно зберігають потрібний стан і викликають returnToMenu() —
+     * а не exitGameWithResult() — щоб уникнути повторного збереження, яке
+     * перезаписало б щойно збережений прогрес.
      */
     private fun handleEpisodeEnd() {
         val currentSeason = storyContent.seasons.find { it.id == currentSeasonId } ?: return
@@ -644,7 +702,7 @@ class GameActivity : AppCompatActivity() {
             val nextEpisode = currentSeason.episodes[episodeIndex + 1]
             currentEpisodeId = nextEpisode.id
             nextEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
-            exitGameWithResult()
+            returnToMenu()
             return
         }
 
@@ -659,11 +717,13 @@ class GameActivity : AppCompatActivity() {
                 currentEpisodeId = firstEpisode.id
                 firstEpisode.scenes.firstOrNull()?.let { saveProgress(it.id) }
             }
-            exitGameWithResult()
+            returnToMenu()
             return
         }
 
-        // Кінець всієї історії
+        // Остання серія останнього сезону — позначаємо як FINISHED.
+        // returnToMenu() не чіпає SharedPreferences, тому FINISHED-збереження
+        // залишається чинним незалежно від того, яка фінальна сцена була активна.
         saveManager.saveGame(
             currentStoryId,
             SaveData(
@@ -676,12 +736,10 @@ class GameActivity : AppCompatActivity() {
             )
         )
         Toast.makeText(this, "Вітаємо! Ви повністю пройшли історію!", Toast.LENGTH_LONG).show()
-        exitGameWithResult()
+        returnToMenu()
     }
 
-    /**
-     * Автоматично зберігає поточний прогрес разом із усіма знімками серій.
-     */
+    /** Зберігає поточний прогрес (сцену, стати, предмети, стосунки, номери сезону/серії). */
     private fun saveProgress(sceneId: String) {
         saveManager.saveGame(
             currentStoryId,
@@ -698,38 +756,68 @@ class GameActivity : AppCompatActivity() {
         )
     }
 
-    private fun currentSeasonNumber(): Int =
-        storyContent.seasons.indexOfFirst { it.id == currentSeasonId } + 1
+    /** Номер поточного сезону (з 1) для відображення в меню. */
+    private fun currentSeasonNumber(): Int {
+        val index = storyContent.seasons.indexOfFirst { it.id == currentSeasonId }
+        return if (index >= 0) index + 1 else 1
+    }
 
-    private fun currentEpisodeNumber(): Int =
-        storyContent.seasons.find { it.id == currentSeasonId }
-            ?.episodes?.indexOfFirst { it.id == currentEpisodeId }?.plus(1) ?: 1
+    /** Номер поточної серії в межах сезону (з 1) для відображення в меню. */
+    private fun currentEpisodeNumber(): Int {
+        val season = storyContent.seasons.find { it.id == currentSeasonId } ?: return 1
+        val index = season.episodes.indexOfFirst { it.id == currentEpisodeId }
+        return if (index >= 0) index + 1 else 1
+    }
 
-    private fun findScene(seasonId: String, episodeId: String, sceneId: String) =
-        storyContent.seasons.find { it.id == seasonId }
+    /** Знаходить сцену за id у вказаній серії. */
+    private fun findScene(seasonId: String, episodeId: String, sceneId: String): Scene? {
+        return storyContent.seasons.find { it.id == seasonId }
             ?.episodes?.find { it.id == episodeId }
             ?.scenes?.find { it.id == sceneId }
+    }
 
-    private fun findFirstSceneInEpisode(seasonId: String, episodeId: String) =
-        storyContent.seasons.find { it.id == seasonId }
+    /** Повертає першу сцену вказаної серії. */
+    private fun findFirstSceneInEpisode(seasonId: String, episodeId: String): Scene? {
+        return storyContent.seasons.find { it.id == seasonId }
             ?.episodes?.find { it.id == episodeId }
             ?.scenes?.firstOrNull()
+    }
 
-    /**
-     * Повертає наступну сцену після заданої у списку серії (для пропуску умовних сцен).
-     */
+    /** Повертає наступну сцену в серії після вказаної (null, якщо вказана сцена остання чи не знайдена). */
     private fun findNextSceneInEpisode(seasonId: String, episodeId: String, currentSceneId: String): Scene? {
         val scenes = storyContent.seasons.find { it.id == seasonId }
-            ?.episodes?.find { it.id == episodeId }?.scenes ?: return null
+            ?.episodes?.find { it.id == episodeId }
+            ?.scenes ?: return null
+
         val index = scenes.indexOfFirst { it.id == currentSceneId }
         return if (index in 0 until scenes.lastIndex) scenes[index + 1] else null
     }
 
     /**
-     * Показує заставку з назвою серії по центру екрана.
-     * На час показу ховає textContainer — інакше білий блок тексту
-     * просвічується крізь напівпрозорий темний фон заставки.
-     * Після тапу або через 3 секунди повертає textContainer і викликає onDismiss.
+     * Шукає сцену за id по всій структурі контенту (всі сезони, всі серії).
+     * Повертає Triple(seasonId, episodeId, scene) або null, якщо сцену не знайдено ніде.
+     *
+     * Використовується як резервний крок у navigateToScene, коли локальний пошук
+     * в поточному епізоді не дав результату — наприклад, якщо фінальні сцени
+     * розміщені поза поточною серією або порядок сцен у масиві змінився.
+     */
+    private fun findSceneGlobally(sceneId: String): Triple<String, String, Scene>? {
+        for (season in storyContent.seasons) {
+            for (episode in season.episodes) {
+                val scene = episode.scenes.find { it.id == sceneId }
+                if (scene != null) return Triple(season.id, episode.id, scene)
+            }
+        }
+        return null
+    }
+
+    /**
+     * Показує заставку з назвою серії на весь екран.
+     * На час показу приховує textContainer, щоб текстова панель не просвічувала
+     * крізь напівпрозорий фон заставки.
+     *
+     * Заставка зникає по тапу (на саму заставку чи будь-де на екрані) або
+     * автоматично через 3 секунди, після чого викликається onDismiss().
      */
     private fun showEpisodeTitle(title: String, onDismiss: () -> Unit) {
         textContainer.visibility = View.INVISIBLE
@@ -740,39 +828,41 @@ class GameActivity : AppCompatActivity() {
         episodeTitleOverlay.animate().alpha(1f).setDuration(400).start()
 
         val dismiss = {
+            hideEpisodeTitleHandler.removeCallbacksAndMessages(null)
+            setupClickListeners()
+            episodeTitleOverlay.setOnClickListener(null)
+            textContainer.visibility = View.VISIBLE
+            onDismiss()
             episodeTitleOverlay.animate().alpha(0f).setDuration(300).withEndAction {
                 episodeTitleOverlay.visibility = View.GONE
-                textContainer.visibility = View.VISIBLE
-                onDismiss()
             }.start()
         }
 
-        // Тап ховає заставку і продовжує
-        episodeTitleOverlay.setOnClickListener { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
-        viewTapTarget.setOnClickListener { hideEpisodeTitleHandler.removeCallbacksAndMessages(null); dismiss() }
-
+        episodeTitleOverlay.setOnClickListener { dismiss() }
+        viewTapTarget.setOnClickListener { dismiss() }
         hideEpisodeTitleHandler.postDelayed({ dismiss() }, 3000)
     }
 
     /**
-     * Toast зі змінами статів / стосунків після вибору.
-     * Відображає displayName статів (українська назва).
-     * Не показується якщо в налаштуваннях вимкнено showStatChanges.
+     * Спливаюче повідомлення зі змінами статів та стосунків після вибору гравця.
+     * Показує українські назви статів/персонажів та зникає через 2 секунди.
      */
     private fun showChoiceResultToast(choice: Choice) {
         val parts = mutableListOf<String>()
+
         choice.statChanges?.forEach { (statId, v) ->
             if (v != 0) {
                 val name = storyContent.storySettings.stats.find { it.id == statId }?.displayName ?: statId
-                parts.add("$name ${if (v > 0) "+$v" else "$v"}")
+                parts.add("${if (v > 0) "+$v" else "$v"} $name")
             }
         }
         choice.relationshipChanges?.forEach { (charId, v) ->
             if (v != 0) {
                 val name = storyContent.storySettings.characters.find { it.id == charId }?.name ?: charId
-                parts.add("♥ $name ${if (v > 0) "+$v" else "$v"}")
+                parts.add("${if (v > 0) "+$v" else "$v"} ♥ $name")
             }
         }
+
         if (parts.isEmpty()) return
 
         choiceResultTextView.text = parts.joinToString("  •  ")
@@ -787,10 +877,12 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Popup з зображенням отриманого предмету.
-     * Шукає drawable: спочатку "item_{imageName}", потім просто "{imageName}".
-     * Якщо жоден не знайдено — показує системну іконку-заглушку.
-     * ImageView завжди видимий, щоб попап мав стабільний вигляд.
+     * Popup з отриманим предметом: зображення (item_{imageName}, або {imageName},
+     * або системна заглушка) і назва предмета.
+     *
+     * Після того як popup зникає — по тапу гравця (dismissItemAwardPopup) або
+     * автоматично через 2.5 секунди — виконується перехід, відкладений у
+     * pendingNavigation (див. processChoice).
      */
     @SuppressLint("DiscouragedApi")
     private fun showItemAwardPopup(item: Item?) {
@@ -817,22 +909,32 @@ class GameActivity : AppCompatActivity() {
         hideItemHandler.removeCallbacksAndMessages(null)
         hideItemHandler.postDelayed({
             itemAwardOverlay.animate().alpha(0f).setDuration(400)
-                .withEndAction { itemAwardOverlay.visibility = View.GONE }.start()
+                .withEndAction {
+                    itemAwardOverlay.visibility = View.GONE
+                    proceedAfterItemPopup()
+                }.start()
         }, 2500)
     }
 
-    /**
-     * Негайно ховає попап предмета (за тапом гравця).
-     * Скасовує відкладений авто-dismiss і запускає анімацію зникнення.
-     */
+    /** Закриває popup отриманого предмета по тапу гравця і продовжує перехід до наступної сцени/діалогу. */
     private fun dismissItemAwardPopup() {
         hideItemHandler.removeCallbacksAndMessages(null)
         itemAwardOverlay.animate().alpha(0f).setDuration(200)
-            .withEndAction { itemAwardOverlay.visibility = View.GONE }.start()
+            .withEndAction {
+                itemAwardOverlay.visibility = View.GONE
+                proceedAfterItemPopup()
+            }.start()
     }
 
-    /** Банер "Шлях {назва стату}" при активації умовної сцени */
-    private fun showSecretSceneNotification(text: String = "✦ Таємна сцена") {
+    /** Виконує перехід до наступної сцени/діалогу, відкладений на час показу popup-у предмета. */
+    private fun proceedAfterItemPopup() {
+        val navigate = pendingNavigation
+        pendingNavigation = null
+        navigate?.invoke()
+    }
+
+    /** Показує банер "✦ Шлях {назва стату}" при активації умовної (таємної) сцени. Зникає через 2.5 секунди. */
+    private fun showSecretSceneNotification(text: String) {
         secretSceneTextView.text = text
         secretSceneTextView.visibility = View.VISIBLE
         secretSceneTextView.alpha = 1f
@@ -845,15 +947,20 @@ class GameActivity : AppCompatActivity() {
     }
 
     /**
-     * Індикатор статів коли є вибори з умовою.
-     * Показує displayName та поточний бал.
-     * Не показується якщо в налаштуваннях вимкнено showStatHints.
+     * Оновлює індикатор поточних значень статів, від яких залежать видимі вибори
+     * (показується лише якщо в налаштуваннях увімкнено showStatHints).
      */
     private fun updateStatHint(choices: List<Choice>) {
-        if (!settingsManager.showStatHints) { statHintTextView.visibility = View.GONE; return }
+        if (!settingsManager.showStatHints) {
+            statHintTextView.visibility = View.GONE
+            return
+        }
 
         val activeStatIds = choices.mapNotNull { it.requiredStatId }.distinct()
-        if (activeStatIds.isEmpty()) { statHintTextView.visibility = View.GONE; return }
+        if (activeStatIds.isEmpty()) {
+            statHintTextView.visibility = View.GONE
+            return
+        }
 
         statHintTextView.text = activeStatIds.joinToString(", ") { statId ->
             val name = storyContent.storySettings.stats.find { it.id == statId }?.displayName ?: statId
@@ -862,10 +969,7 @@ class GameActivity : AppCompatActivity() {
         statHintTextView.visibility = View.VISIBLE
     }
 
-    /**
-     * Відкриває напівпрозорий оверлей із логом діалогу поточної серії.
-     * Прокручується до останньої прочитаної репліки.
-     */
+    /** Показує повний лог діалогу поточної серії та прокручує його до останнього запису. */
     private fun showDialogLog() {
         if (dialogLog.isEmpty()) return
 
@@ -881,26 +985,43 @@ class GameActivity : AppCompatActivity() {
         dialogLogOverlay.visibility = View.VISIBLE
         buttonOpenLog.visibility = View.GONE
 
-        val scrollView = findViewById<androidx.core.widget.NestedScrollView>(R.id.dialogLogScrollView)
-        scrollView.setOnClickListener { hideDialogLog() }
-        scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+        dialogLogScrollView.post { dialogLogScrollView.fullScroll(View.FOCUS_DOWN) }
     }
 
-    /** Закриває оверлей логу і повертає кнопку відкриття. */
+    /** Закриває лог діалогу і повертає кнопку його відкриття. */
     private fun hideDialogLog() {
         dialogLogOverlay.visibility = View.GONE
         buttonOpenLog.visibility = View.VISIBLE
     }
 
     /**
-     * Спільний метод для виходу з гри.
-     * Передає ID історії назад в MainActivity, щоб там автоматично відкрився діалог.
+     * Повертає гравця в головне меню, передаючи STORY_ID, щоб меню могло одразу
+     * відкрити деталі історії. Не зберігає прогрес — викликайте лише після того,
+     * як прогрес вже збережено явно.
      */
-    private fun exitGameWithResult() {
+    private fun returnToMenu() {
         val resultIntent = Intent().apply {
             putExtra(IntentKeys.STORY_ID, currentStoryId)
         }
         setResult(RESULT_OK, resultIntent)
         finish()
+    }
+
+    /**
+     * Зберігає прогрес для поточної (реально показаної) сцени і повертає гравця
+     * в головне меню. Використовується лише для виходу гравця вручну (кнопка / жест "Назад").
+     */
+    private fun exitGameWithResult() {
+        currentScene?.id?.let { saveProgress(it) }
+        returnToMenu()
+    }
+
+    /** Скасовує всі відкладені анімації/таймери, щоб вони не виконувались на знищеному екрані. */
+    override fun onDestroy() {
+        super.onDestroy()
+        hideResultHandler.removeCallbacksAndMessages(null)
+        hideSecretHandler.removeCallbacksAndMessages(null)
+        hideItemHandler.removeCallbacksAndMessages(null)
+        hideEpisodeTitleHandler.removeCallbacksAndMessages(null)
     }
 }

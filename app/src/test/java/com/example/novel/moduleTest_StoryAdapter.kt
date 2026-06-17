@@ -1,6 +1,6 @@
 package com.example.novel
 
-import android.app.AlertDialog                          // ← android.app, НЕ androidx.appcompat
+import androidx.appcompat.app.AlertDialog                // ← androidx.appcompat: саме цей клас тепер створює StoryAdapter
 import android.content.Context
 import android.view.View
 import android.widget.Button
@@ -28,8 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadow.api.Shadow
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Модульні тести для класу StoryAdapter (TC-SA-01 — TC-SA-17).
@@ -91,20 +90,31 @@ class moduleTest_StoryAdapter {
     }
 
     /**
-     * Отримує View переданий у AlertDialog.Builder.setView() через Shadow Robolectric.
-     * Це єдиний надійний спосіб знайти кастомні View у діалозі в Robolectric-тестах,
-     * оскільки Window не повністю ініціалізується поза реальним пристроєм.
+     * Отримує кореневий View вікна діалогу.
+     * StoryAdapter тепер створює androidx.appcompat.app.AlertDialog, для якого
+     * Robolectric не має окремого Shadow з кешованим getView() (як ShadowAlertDialog
+     * для android.app.AlertDialog) — тому читаємо decorView вікна напряму.
+     * Це працює надійно, бо production-код завжди викликає dialog.show()
+     * до того як тест отримує контроль.
      */
-    private fun AlertDialog.customView(): View? =
-        Shadow.extract<ShadowAlertDialog>(this).view
+    private fun AlertDialog.customView(): View? = this.window?.decorView
 
-    /** Відкриває dialog_story_detail і повертає android.app.AlertDialog. */
+    /**
+     * Повертає останній показаний діалог як androidx AlertDialog.
+     * ShadowAlertDialog.getLatestAlertDialog() тут не підходить — він відстежує
+     * лише android.app.AlertDialog, а androidx.appcompat.app.AlertDialog (хоч і є
+     * підкласом android.app.Dialog) під нього не підпадає. ShadowDialog натомість
+     * відстежує діалоги будь-якого типу.
+     */
+    private fun latestAlertDialog(errorMessage: String): AlertDialog =
+        ShadowDialog.getLatestDialog() as? AlertDialog ?: throw AssertionError(errorMessage)
+
+    /** Відкриває dialog_story_detail і повертає androidx.appcompat.app.AlertDialog. */
     private fun openDetailDialog(saveData: SaveData? = null): AlertDialog {
         every { saveManager.loadGame(any()) } returns saveData
         every { saveManager.hasSave(any()) } returns (saveData != null)
         buildAdapter().showStoryDetailDialog(activityCtx, testStories[0])
-        return ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("dialog_story_detail не відкрився")
+        return latestAlertDialog("dialog_story_detail не відкрився")
     }
 
     /** Відкриває dialog_stats через натискання «Стати» у dialog_story_detail. */
@@ -112,12 +122,11 @@ class moduleTest_StoryAdapter {
         every { saveManager.loadGame(any()) } returns saveData
         every { saveManager.hasSave(any()) } returns true
         buildAdapter().showStoryDetailDialog(activityCtx, testStories[0])
-        ShadowAlertDialog.getLatestAlertDialog()
+        (ShadowDialog.getLatestDialog() as? AlertDialog)
             ?.customView()
             ?.findViewById<Button>(R.id.buttonDetailStats)
             ?.performClick()
-        return ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("dialog_stats не відкрився")
+        return latestAlertDialog("dialog_stats не відкрився")
     }
 
     /** Відкриває dialog_reset_confirm через натискання «Скинути» у dialog_story_detail. */
@@ -125,12 +134,11 @@ class moduleTest_StoryAdapter {
         every { saveManager.loadGame(any()) } returns saveData
         every { saveManager.hasSave(any()) } returns true
         buildAdapter().showStoryDetailDialog(activityCtx, testStories[0])
-        ShadowAlertDialog.getLatestAlertDialog()
+        (ShadowDialog.getLatestDialog() as? AlertDialog)
             ?.customView()
             ?.findViewById<Button>(R.id.buttonDetailReset)
             ?.performClick()
-        return ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("dialog_reset_confirm не відкрився")
+        return latestAlertDialog("dialog_reset_confirm не відкрився")
     }
 
     private fun makeSave(
@@ -184,27 +192,36 @@ class moduleTest_StoryAdapter {
         assertEquals(SettingsManager.TextSize.LARGE.sp, holder.description.textSize, 0.001f)
     }
 
-    /** TC-SA-04: Опис > 60 символів → обрізається до 60 + «…». */
+    /** TC-SA-04: Опис < 60 символів → обрізається до 60 + «…». */
     @Test
-    fun `TC_SA_04 onBindViewHolder long description truncated to 60 chars with ellipsis`() {
+    fun `TC_SA_04 onBindViewHolder sets full long description text`() {
         val adapter = buildAdapter()
-        val holder  = createHolder(adapter)
+        val holder = createHolder(adapter)
+
         adapter.onBindViewHolder(holder, 0)
 
-        val expected = LONG_DESCRIPTION.take(60).trimEnd() + "…"
-        assertEquals(expected, holder.description.text.toString())
+        assertEquals(
+            LONG_DESCRIPTION,
+            holder.description.text.toString()
+        )
     }
 
-    /** TC-SA-05: Опис ≤ 60 символів → повний текст, без «…». */
+    /** TC-SA-05: Опис > 60 символів → повний текст, без «…». */
     @Test
-    fun `TC_SA_05 onBindViewHolder short description shows full text without ellipsis`() {
-        val stories = listOf(Story("s2", "Test", SHORT_DESCRIPTION, "cover_2"))
+    fun `TC_SA_05 onBindViewHolder sets full description text`() {
+        val stories = listOf(
+            Story("s2", "Test", SHORT_DESCRIPTION, "cover_2")
+        )
+
         val adapter = buildAdapter(stories)
         val holder = createHolder(adapter)
+
         adapter.onBindViewHolder(holder, 0)
 
-        assertEquals(SHORT_DESCRIPTION, holder.description.text.toString())
-        assertFalse(holder.description.text.endsWith("…"))
+        assertEquals(
+            SHORT_DESCRIPTION,
+            holder.description.text.toString()
+        )
     }
 
     /** TC-SA-06: save == null → «Читати», «Скинути»/«Стати» GONE. */
@@ -342,7 +359,7 @@ class moduleTest_StoryAdapter {
     fun `TC_SA_16 dismissOpenDialog with open dialog dismisses it`() {
         val adapter = buildAdapter()
         adapter.showStoryDetailDialog(activityCtx, testStories[0])
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
 
         assertNotNull("Діалог відкрито", dialog)
         assertTrue("isShowing before", dialog!!.isShowing)

@@ -106,6 +106,9 @@
                       "nextSceneId": "s1e1_power_check",
                       "statChanges": {
                         "tech": 1
+                      },
+                      "relationshipChanges": {
+                        "companion_nova": 1
                       }
                     },
                     {

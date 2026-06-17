@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -23,8 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadow.api.Shadow
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Інтеграційні тести — Збірка 1: MainActivity + StoryAdapter.
@@ -81,8 +80,7 @@ class integrationTest_set1 {
         every { saveManager.loadGame(story.id) } returns saveData
         every { saveManager.hasSave(story.id) } returns (saveData != null)
         buildAdapter().showStoryDetailDialog(activityCtx, story)
-        return ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("Діалог деталей не відкрився")
+        return latestAlertDialog("Діалог деталей не відкрився")
     }
 
     private fun makeSave(
@@ -101,12 +99,22 @@ class integrationTest_set1 {
     )
 
     /**
-     * Повертає View, передане у AlertDialog.Builder.setView().
-     * У Robolectric window не повністю ініціалізується, тому dialog.findViewById()
-     * завжди повертає null. Shadow.extract().view — єдиний надійний спосіб.
+     * Повертає кореневий View вікна діалогу (decorView).
+     * StoryAdapter створює androidx.appcompat.app.AlertDialog, для якого
+     * немає окремого Shadow з кешованим getView() (як ShadowAlertDialog
+     * для android.app.AlertDialog) — тому читаємо decorView напряму.
+     * Production-код завжди викликає dialog.show() до повернення контролю
+     * тесту, тож decorView вже містить кастомний layout.
      */
-    private fun AlertDialog.customView(): android.view.View? =
-        Shadow.extract<ShadowAlertDialog>(this).view
+    private fun AlertDialog.customView(): android.view.View? = this.window?.decorView
+
+    /**
+     * Повертає останній показаний діалог як androidx AlertDialog.
+     * ShadowAlertDialog.getLatestAlertDialog() стежить лише за android.app.AlertDialog
+     * і не підходить тут — використовуємо загальний ShadowDialog.
+     */
+    private fun latestAlertDialog(errorMessage: String): AlertDialog =
+        ShadowDialog.getLatestDialog() as? AlertDialog ?: throw AssertionError(errorMessage)
 
 
     /**
@@ -200,7 +208,7 @@ class integrationTest_set1 {
         every { saveManager.loadGame(twoStories[0].id) } returns null
         adapter.showStoryDetailDialog(activityCtx, twoStories[0])
 
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
         dialog?.customView()?.findViewById<Button>(R.id.buttonDetailRead)?.performClick()
 
         assertNotNull("onStoryClick повинен бути викликаний", clickedStory)
@@ -216,7 +224,7 @@ class integrationTest_set1 {
         val adapter = buildAdapter()
         adapter.showStoryDetailDialog(activityCtx, twoStories[0])
 
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
         assertNotNull(dialog)
         assertTrue("Діалог відкритий", dialog!!.isShowing)
 
@@ -236,11 +244,11 @@ class integrationTest_set1 {
         every { saveManager.hasSave(any()) } returns true
 
         buildAdapter().showStoryDetailDialog(activityCtx, twoStories[0])
-        val detailDialog = ShadowAlertDialog.getLatestAlertDialog()
+        val detailDialog = ShadowDialog.getLatestDialog() as? AlertDialog
 
         // Відкриваємо діалог підтвердження скидання
         detailDialog?.customView()?.findViewById<Button>(R.id.buttonDetailReset)?.performClick()
-        val resetDialog = ShadowAlertDialog.getLatestAlertDialog()
+        val resetDialog = ShadowDialog.getLatestDialog() as? AlertDialog
 
         // Підтверджуємо скидання
         resetDialog?.customView()?.findViewById<Button>(R.id.buttonConfirmReset)?.performClick()

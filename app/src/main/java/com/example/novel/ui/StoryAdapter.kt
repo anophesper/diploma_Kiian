@@ -8,12 +8,13 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.example.novel.R
 import com.example.novel.data.CharacterType
 import com.example.novel.data.Story
 import com.example.novel.data.StoryRepository
+import com.example.novel.data.StorySettings
 import com.example.novel.save.SaveData
 import com.example.novel.save.SaveManager
 import com.example.novel.utils.SettingsManager
@@ -28,6 +29,20 @@ class StoryAdapter(
     private val settingsManager: SettingsManager,
     private val onStoryClick: (Story) -> Unit) : RecyclerView.Adapter<StoryAdapter.StoryViewHolder>() {
     private var openDetailDialog: AlertDialog? = null
+
+    /** Вкладений діалог "Стати"/"Скинути", відкритий над діалогом деталей (якщо є). */
+    private var openNestedDialog: AlertDialog? = null
+
+    /** Кеш storySettings за storyId — щоб не парсити повний JSON історії повторно при кожному "Стати". */
+    private val storySettingsCache = mutableMapOf<String, StorySettings?>()
+
+    /**
+     * Повертає об'єкт Story за його ID, якщо він є у списку.
+     * Це дозволяє уникнути повторного читання JSON з папки assets.
+     */
+    fun getStoryById(storyId: String): Story? {
+        return stories.find { it.id == storyId }
+    }
 
     /**
      * ViewHolder для одного елемента списку історій.
@@ -51,16 +66,14 @@ class StoryAdapter(
         holder.title.textSize = ts.spTitle
         holder.description.textSize = ts.sp
         holder.title.text = story.title
-        /** Показуємо лише першу частину опису */
-        holder.description.text = story.description.take(60).trimEnd().let {
-            if (story.description.length > 60) "$it…" else it
-        }
+        holder.description.text = story.description
 
-        /** Завантажуємо обкладинку якщо є */
+        /** Обкладинка. Якщо drawable не знайдено — очищуємо зображення, інакше
+         *  через перевикористання ViewHolder'а могла б лишитись обкладинка іншої історії. */
         val coverId = holder.itemView.context.resources.getIdentifier(
             story.coverImageName, "drawable", holder.itemView.context.packageName
         )
-        if (coverId != 0) holder.cover.setImageResource(coverId)
+        if (coverId != 0) holder.cover.setImageResource(coverId) else holder.cover.setImageDrawable(null)
 
         holder.itemView.setOnClickListener {
             showStoryDetailDialog(holder.itemView.context, story)
@@ -70,11 +83,19 @@ class StoryAdapter(
     override fun getItemCount(): Int { return stories.size }
 
     /**
-     * Закриває відкритий діалог деталей, якщо він існує.
+     * Закриває верхній відкритий діалог.
+     * Якщо відкритий вкладений діалог ("Стати"/"Скинути") — закриває лише його,
+     * залишаючи діалог деталей історії видимим (крок назад).
+     * Інакше закриває діалог деталей.
      */
     fun dismissOpenDialog() {
-        openDetailDialog?.dismiss()
-        openDetailDialog = null
+        val nested = openNestedDialog
+        if (nested != null) {
+            nested.dismiss()
+        } else {
+            openDetailDialog?.dismiss()
+            openDetailDialog = null
+        }
     }
 
     /**
@@ -94,12 +115,13 @@ class StoryAdapter(
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        /** Обкладинка у діалозі */
+        /** Обкладинка у діалозі (та ж логіка fallback, що і в onBindViewHolder) */
         val coverId = context.resources.getIdentifier(
             story.coverImageName, "drawable", context.packageName
         )
-        dialogView.findViewById<ImageView>(R.id.imageViewDetailCover)
-            .also { if (coverId != 0) it.setImageResource(coverId) }
+        dialogView.findViewById<ImageView>(R.id.imageViewDetailCover).apply {
+            if (coverId != 0) setImageResource(coverId) else setImageDrawable(null)
+        }
 
         val ts = settingsManager.textSize
         dialogView.findViewById<TextView>(R.id.textViewDetailTitle).apply {
@@ -115,8 +137,8 @@ class StoryAdapter(
         val btnReset = dialogView.findViewById<Button>(R.id.buttonDetailReset)
         val btnStats = dialogView.findViewById<Button>(R.id.buttonDetailStats)
         btnRead.textSize = ts.sp
-        btnReset.textSize = ts.sp
         btnStats.textSize = ts.sp
+        // btnReset — кнопка-іконка ("↺"), її розмір заданий у XML (34sp) і не масштабується
 
         val tvProgress = dialogView.findViewById<TextView>(R.id.textViewDetailProgress).also {
             it.textSize = ts.spSecondary
@@ -147,13 +169,13 @@ class StoryAdapter(
         if (save != null) {
             btnReset.visibility = View.VISIBLE
             btnStats.visibility = View.VISIBLE
+            btnStats.setOnClickListener { showStatsDialog(context, save, story.id) }
         }
 
         btnRead.setOnClickListener { dialog.dismiss(); onStoryClick(story) }
         btnReset.setOnClickListener {
             showResetConfirmDialog(context, story, btnRead, btnReset, btnStats, tvProgress)
         }
-        btnStats.setOnClickListener { showStatsDialog(context, save!!, story.id) }
 
         openDetailDialog = dialog
         dialog.show()
@@ -167,6 +189,8 @@ class StoryAdapter(
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_reset_confirm, null)
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        openNestedDialog = dialog
+        dialog.setOnDismissListener { openNestedDialog = null }
 
         val ts = settingsManager.textSize
         dialogView.findViewById<TextView>(R.id.textViewResetTitle).textSize = ts.spTitle
@@ -185,9 +209,6 @@ class StoryAdapter(
             btnReset.visibility = View.GONE
             btnStats.visibility = View.GONE
             tvProgress.visibility = View.GONE
-
-            @Suppress("NotifyDataSetChanged")
-            notifyDataSetChanged()
         }
         dialogView.findViewById<Button>(R.id.buttonCancelReset).setOnClickListener {
             dialog.dismiss()
@@ -201,8 +222,10 @@ class StoryAdapter(
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_stats, null)
         val dialog = AlertDialog.Builder(context).setView(dialogView).create()
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        openNestedDialog = dialog
+        dialog.setOnDismissListener { openNestedDialog = null }
 
-        val settings = StoryRepository(context).loadStoryContent(storyId)?.storySettings
+        val settings = getStorySettings(context, storyId)
 
         val text = buildString {
             // 1. Стати
@@ -243,11 +266,23 @@ class StoryAdapter(
             }
         }.trimEnd()
 
-        dialogView.findViewById<TextView>(R.id.textViewStatsTitle).textSize = settingsManager.textSize.spTitle
+        val ts = settingsManager.textSize
+        dialogView.findViewById<TextView>(R.id.textViewStatsTitle).textSize = ts.spTitle
         dialogView.findViewById<TextView>(R.id.textViewStatsList).apply {
             this.text = text
-            textSize = settingsManager.textSize.sp
+            textSize = ts.sp
         }
         dialog.show()
+    }
+
+    /**
+     * Повертає storySettings історії, завантажуючи повний JSON лише один раз
+     * за весь час життя адаптера (результат, включно з null, кешується).
+     */
+    private fun getStorySettings(context: Context, storyId: String): StorySettings? {
+        if (!storySettingsCache.containsKey(storyId)) {
+            storySettingsCache[storyId] = StoryRepository(context).loadStoryContent(storyId)?.storySettings
+        }
+        return storySettingsCache[storyId]
     }
 }

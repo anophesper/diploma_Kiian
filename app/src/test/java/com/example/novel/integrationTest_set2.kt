@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.test.core.app.ApplicationProvider
 import com.example.novel.data.Story
@@ -24,8 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadow.api.Shadow
-import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Інтеграційні тести — Збірка 2: MainActivity + StoryAdapter + SaveManager.
@@ -96,17 +95,26 @@ class integrationTest_set2 {
 
     private fun openDetailDialog(story: Story = stories[0]): AlertDialog {
         buildAdapter().showStoryDetailDialog(activityCtx, story)
-        return ShadowAlertDialog.getLatestAlertDialog()
-            ?: throw AssertionError("Діалог деталей не відкрився")
+        return latestAlertDialog("Діалог деталей не відкрився")
     }
 
     /**
-     * Повертає View, передане у AlertDialog.Builder.setView().
-     * У Robolectric window не повністю ініціалізується, тому dialog.findViewById()
-     * завжди повертає null. Shadow.extract().view — єдиний надійний спосіб.
+     * Повертає кореневий View вікна діалогу (decorView).
+     * StoryAdapter створює androidx.appcompat.app.AlertDialog, для якого
+     * немає окремого Shadow з кешованим getView() (як ShadowAlertDialog
+     * для android.app.AlertDialog) — тому читаємо decorView напряму.
+     * Production-код завжди викликає dialog.show() до повернення контролю
+     * тесту, тож decorView вже містить кастомний layout.
      */
-    private fun AlertDialog.customView(): android.view.View? =
-        Shadow.extract<ShadowAlertDialog>(this).view
+    private fun AlertDialog.customView(): android.view.View? = this.window?.decorView
+
+    /**
+     * Повертає останній показаний діалог як androidx AlertDialog.
+     * ShadowAlertDialog.getLatestAlertDialog() стежить лише за android.app.AlertDialog
+     * і не підходить тут — використовуємо загальний ShadowDialog.
+     */
+    private fun latestAlertDialog(errorMessage: String): AlertDialog =
+        ShadowDialog.getLatestDialog() as? AlertDialog ?: throw AssertionError(errorMessage)
 
     /**
      * TC-INT2-01: Гравець має збереження → відкриває dialog_story_detail →
@@ -121,7 +129,7 @@ class integrationTest_set2 {
         val detailDialog = openDetailDialog()
         detailDialog.customView()?.findViewById<Button>(R.id.buttonDetailReset)?.performClick()
 
-        val resetDialog = ShadowAlertDialog.getLatestAlertDialog()
+        val resetDialog = ShadowDialog.getLatestDialog() as? AlertDialog
         resetDialog?.customView()?.findViewById<Button>(R.id.buttonConfirmReset)?.performClick()
 
         // SaveManager повинен реально видалити збереження
@@ -149,7 +157,7 @@ class integrationTest_set2 {
         val detailDialog = openDetailDialog()
         detailDialog.customView()?.findViewById<Button>(R.id.buttonDetailReset)?.performClick()
 
-        val resetDialog = ShadowAlertDialog.getLatestAlertDialog()
+        val resetDialog = ShadowDialog.getLatestDialog() as? AlertDialog
         resetDialog?.customView()?.findViewById<Button>(R.id.buttonCancelReset)?.performClick()
 
         assertTrue("Збереження ще існує", saveManager.hasSave("story_space"))
@@ -175,7 +183,7 @@ class integrationTest_set2 {
         val detailDialog = openDetailDialog()
         detailDialog.customView()?.findViewById<Button>(R.id.buttonDetailStats)?.performClick()
 
-        val statsDialog = ShadowAlertDialog.getLatestAlertDialog()
+        val statsDialog = ShadowDialog.getLatestDialog() as? AlertDialog
         val statsText = statsDialog?.customView()?.findViewById<TextView>(R.id.textViewStatsList)
             ?.text?.toString()
 

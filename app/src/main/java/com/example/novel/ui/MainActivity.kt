@@ -1,6 +1,5 @@
 package com.example.novel.ui
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
@@ -12,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.example.novel.R
@@ -19,6 +19,7 @@ import com.example.novel.data.StoryRepository
 import com.example.novel.save.SaveManager
 import com.example.novel.utils.IntentKeys
 import com.example.novel.utils.SettingsManager
+import kotlin.math.abs
 
 /**
  * Головний екран гри.
@@ -51,6 +52,8 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Ініціалізує RecyclerView і завантажує список доступних історій.
+     * Налаштовує вертикальний ViewPager2 з ефектом "стосу карток":
+     * сторінки масштабуються, тьмяніють і зсуваються залежно від відстані до центру.
      */
     private fun setupStoriesList() {
         val storiesList = storyRepository.loadStoriesList() ?: run {
@@ -76,31 +79,29 @@ class MainActivity : AppCompatActivity() {
         viewPager.adapter = storyAdapter
         viewPager.offscreenPageLimit = 2
 
-        val recyclerView = viewPager.getChildAt(0) as RecyclerView
-        recyclerView.clipToPadding = false
-        recyclerView.clipChildren = false
-        recyclerView.overScrollMode = RecyclerView.OVER_SCROLL_NEVER
+        (viewPager.getChildAt(0) as? RecyclerView)?.apply {
+            clipToPadding = false
+            clipChildren = false
+            overScrollMode = RecyclerView.OVER_SCROLL_NEVER
+        }
 
         viewPager.setPageTransformer { page, position ->
-            val cardView = page as? androidx.cardview.widget.CardView ?: page
-            val absPos = Math.abs(position)
+            val cardView = page as CardView
+            val absPos = abs(position)
+
             val scale = 1f - absPos * 0.08f
             page.scaleX = scale
             page.scaleY = scale
             page.alpha = 1f - absPos * 0.4f
+            cardView.cardElevation = 12f - absPos * 8f
+
+            val gap = 25f * page.context.resources.displayMetrics.density
             val baseTranslationY = -page.height * 0.9f * position
 
-            if (position < 0) {
-                val topGap = 25f * page.context.resources.displayMetrics.density
-                page.translationY = baseTranslationY + (topGap * absPos)
-                cardView.elevation = (1f - absPos) * 4f
-            } else if (position > 0) {
-                val bottomGap = 25f * page.context.resources.displayMetrics.density
-                page.translationY = baseTranslationY - (bottomGap * absPos)
-                cardView.elevation = (1f - absPos) * 4f
-            } else {
-                page.translationY = 0f
-                cardView.elevation = 12f
+            page.translationY = when {
+                position < 0 -> baseTranslationY + gap * absPos
+                position > 0 -> baseTranslationY - gap * absPos
+                else -> 0f
             }
         }
     }
@@ -122,7 +123,6 @@ class MainActivity : AppCompatActivity() {
      * Зміни буферизуються — зберігаються лише при натисканні "Зберегти".
      * Тап за межами діалогу закриває без збереження.
      */
-    @SuppressLint("NotifyDataSetChanged")
     private fun showSettingsDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_settings, null)
         val dialog = AlertDialog.Builder(this).setView(dialogView).create()
@@ -165,11 +165,17 @@ class MainActivity : AppCompatActivity() {
             setOnCheckedChangeListener { _, checked -> pendingShowStatHints = checked }
         }
 
-        // "Зберегти" — фіксуємо зміни і оновлюємо список
+        // "Зберегти" — фіксуємо зміни і оновлюємо картки
         dialogView.findViewById<Button>(R.id.buttonCloseSettings).setOnClickListener {
             settingsManager.textSize = pendingTextSize
             settingsManager.showStatHints = pendingShowStatHints
-            if (::storyAdapter.isInitialized) storyAdapter.notifyDataSetChanged()
+
+            // Точкове оновлення кожної картки замість notifyDataSetChanged():
+            // оновлює розмір тексту, не збиваючи позицію прокрутки ViewPager2.
+            if (::storyAdapter.isInitialized) {
+                for (i in 0 until storyAdapter.itemCount) storyAdapter.notifyItemChanged(i)
+            }
+
             dialog.dismiss()
         }
 
@@ -177,22 +183,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Оновлює список після повернення з GameActivity,
-     * щоб відобразити актуальний стан кнопки (Читати / Продовжити / Завершено).
+     * Після повернення з GameActivity показує діалог деталей історії,
+     * у яку щойно грали (якщо повернення відбулось зі STORY_ID),
+     * або закриває відкритий діалог, якщо повернення не відбулось.
+     *
+     * notifyDataSetChanged() тут не використовується: жоден елемент картки
+     * (назва/опис/обкладинка/розмір тексту) не залежить від прогресу гри,
+     * а повний rebind ViewPager2-списку збиває позицію прокрутки —
+     * картка "на задньому плані" перестає відповідати відкритому діалогу.
      */
-    @SuppressLint("NotifyDataSetChanged")
     override fun onResume() {
         super.onResume()
-        if (::storyAdapter.isInitialized) {
-            storyAdapter.notifyDataSetChanged()
-            val storyId = storyIdToShow
-            if (storyId != null) {
-                storyIdToShow = null
-                val targetStory = storyRepository.loadStoriesList()?.stories?.find { it.id == storyId }
-                if (targetStory != null) storyAdapter.showStoryDetailDialog(this, targetStory)
+        if (!::storyAdapter.isInitialized) return
+
+        val storyId = storyIdToShow
+        if (storyId != null) {
+            storyIdToShow = null
+            val targetStory = storyAdapter.getStoryById(storyId)
+            if (targetStory != null) {
+                storyAdapter.showStoryDetailDialog(this, targetStory)
             } else {
                 storyAdapter.dismissOpenDialog()
             }
+        } else {
+            storyAdapter.dismissOpenDialog()
         }
     }
 }
