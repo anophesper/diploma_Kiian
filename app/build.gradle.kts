@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.google.code.gson:gson:2.10.1")
+    implementation(libs.androidx.lifecycle.process)
 
     // ── Unit-тести (src/test/) — JVM, Robolectric ───────────────────────────
     testImplementation("junit:junit:4.13.2")

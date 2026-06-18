@@ -3,5 +3,6 @@
     <style name="Base.Theme.Novel" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="android:windowSplashScreenBackground" tools:ignore="NewApi">@color/theme_secondary</item>
     </style>
 </resources>

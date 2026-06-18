@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
-class SaveManagerTest {
+class moduleTest_SaveManagerTest {
 
     private lateinit var context: Context
     private lateinit var saveManager: SaveManager
